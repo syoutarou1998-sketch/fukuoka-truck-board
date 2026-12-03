@@ -1,0 +1,7230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<meta name="theme-color" content="#081624">
+<title>全国トラック掲示板</title>
+<style>/* =========================================================
+   🚛 全国トラック掲示板
+   NAVY × GOLD — responsive edition
+   CSS FINAL
+========================================================= */
+
+:root{
+  --main:#f8bd38;
+  --main-light:#f8bd38;
+  --main-dark:#36536d;
+
+  --bg:#0b1929;
+  --bg-deep:#0b1929;
+
+  --panel:#0b1929;
+  --panel-2:#0b1929;
+  --panel-3:#152b40;
+
+  --border:#36536d;
+  --border-light:#36536d;
+
+  --text:#dce6f1;
+  --text-soft:#dce6f1;
+  --sub:#9aafc4;
+  --muted:#9aafc4;
+
+  --danger:#ff8f8f;
+}
+
+
+/* =========================================================
+   基本
+========================================================= */
+
+*{
+  box-sizing:border-box;
+}
+
+html{
+  scroll-behavior:smooth;
+}
+
+body{
+  margin:0;
+
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Hiragino Kaku Gothic ProN",
+    "Yu Gothic",
+    Meiryo,
+    sans-serif;
+
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      rgba(48,86,125,.14),
+      transparent 38%
+    ),
+    linear-gradient(
+      180deg,
+      #0b1929 0%,
+      #0b1929 42%,
+      #0b1929 100%
+    );
+
+  color:var(--text);
+
+  min-height:100vh;
+}
+
+
+/* =========================================================
+   ヘッダー
+========================================================= */
+
+header{
+  position:relative;
+  overflow:hidden;
+
+  padding:34px 18px 30px;
+
+  text-align:center;
+
+  background:
+    radial-gradient(
+      circle at 50% -30%,
+      rgba(48,86,125,.30),
+      transparent 58%
+    ),
+    linear-gradient(
+      135deg,
+      #0b1929 0%,
+      #0b1929 50%,
+      #0b1929 100%
+    );
+
+  border-bottom:1px solid rgba(48,86,125,.45);
+
+  box-shadow:
+    0 12px 40px rgba(0,0,0,.50);
+}
+
+
+/* 光のアクセント */
+
+header::after{
+  content:"";
+
+  position:absolute;
+
+  left:50%;
+  bottom:-1px;
+
+  width:180px;
+  height:1px;
+
+  transform:translateX(-50%);
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      var(--main-light),
+      transparent
+    );
+
+  box-shadow:
+    0 0 15px rgba(48,86,125,.65);
+}
+
+
+/* タイトル */
+
+header h1{
+  margin:0 0 10px;
+
+  color:#ffffff;
+
+  font-size:28px;
+  font-weight:950;
+
+  letter-spacing:.5px;
+
+  text-shadow:
+    0 0 12px rgba(48,86,125,.25),
+    0 3px 10px rgba(0,0,0,.5);
+}
+
+
+/* タイトル内のトラック */
+
+header h1::first-letter{
+  color:var(--main-light);
+}
+
+
+/* 説明 */
+
+header p{
+  margin:0;
+
+  color:#dce6f1;
+
+  font-size:13px;
+  font-weight:600;
+
+  letter-spacing:.2px;
+}
+
+
+/* =========================================================
+   メインコンテナ
+========================================================= */
+
+.container{
+  width:100%;
+  max-width:720px;
+
+  margin:0 auto;
+
+  padding:18px;
+}
+
+
+/* =========================================================
+   投稿ボタン
+========================================================= */
+
+.post-button{
+
+  width:100%;
+
+  margin-bottom:16px;
+
+  padding:17px 18px;
+
+  border:1px solid rgba(255,255,255,.16);
+
+  border-radius:16px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #36536d 0%,
+      #f8bd38 48%,
+      #f8bd38 100%
+    );
+
+  color:#ffffff;
+
+  font-size:18px;
+  font-weight:950;
+
+  cursor:pointer;
+
+  box-shadow:
+    0 9px 28px rgba(48,86,125,.25),
+    inset 0 1px 0 rgba(255,255,255,.25);
+
+  transition:
+    transform .18s ease,
+    box-shadow .18s ease,
+    filter .18s ease;
+}
+
+.post-button:hover{
+  filter:brightness(1.08);
+
+  box-shadow:
+    0 12px 34px rgba(48,86,125,.34),
+    inset 0 1px 0 rgba(255,255,255,.28);
+}
+
+.post-button:active{
+  transform:scale(.98);
+}
+
+
+/* =========================================================
+   検索エリア
+========================================================= */
+
+.search-box{
+
+  margin-bottom:16px;
+
+  padding:14px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(48,86,125,.98),
+      rgba(48,86,125,.98)
+    );
+
+  border:1px solid var(--border);
+
+  border-radius:18px;
+
+  box-shadow:
+    0 10px 30px rgba(0,0,0,.30);
+}
+
+
+/* =========================================================
+   入力欄 共通
+========================================================= */
+
+input,
+textarea,
+select,
+.search-input{
+
+  width:100%;
+
+  padding:12px;
+
+  margin:7px 0 14px;
+
+  background:#0b1929 !important;
+
+  color:#dce6f1 !important;
+
+  border:1px solid #36536d !important;
+
+  border-radius:12px !important;
+
+  outline:none;
+
+  font-size:16px;
+
+  transition:
+    border-color .18s ease,
+    box-shadow .18s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+.search-input:focus{
+
+  border-color:var(--main) !important;
+
+  box-shadow:
+    0 0 0 3px rgba(48,86,125,.10);
+}
+
+
+input::placeholder,
+textarea::placeholder,
+.search-input::placeholder{
+
+  color:#9aafc4;
+}
+
+
+/* =========================================================
+   検索ボタン
+========================================================= */
+
+.search-button{
+
+  width:100%;
+
+  margin-top:2px;
+
+  padding:13px;
+
+  border:none;
+
+  border-radius:11px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #36536d,
+      #f8bd38
+    );
+
+  color:#ffffff;
+
+  font-size:16px;
+  font-weight:950;
+
+  cursor:pointer;
+
+  box-shadow:
+    0 6px 20px rgba(48,86,125,.20);
+
+  transition:.18s ease;
+}
+
+.search-button:hover{
+  filter:brightness(1.08);
+}
+
+.search-button:active{
+  transform:scale(.98);
+}
+
+
+/* =========================================================
+   クリアボタン
+========================================================= */
+
+.clear-button{
+
+  width:100%;
+
+  margin-top:8px;
+
+  padding:11px;
+
+  border:1px solid #36536d;
+
+  border-radius:11px;
+
+  background:#0b1929;
+
+  color:#dce6f1;
+
+  font-size:14px;
+  font-weight:700;
+
+  cursor:pointer;
+
+  transition:.18s ease;
+}
+
+.clear-button:hover{
+  background:#152b40;
+
+  border-color:#36536d;
+}
+
+
+/* =========================================================
+   カテゴリー
+========================================================= */
+
+.categories{
+
+  display:grid;
+
+  grid-template-columns:
+    repeat(2,1fr);
+
+  gap:10px;
+
+  margin-bottom:20px;
+}
+
+
+.category{
+
+  padding:16px 8px;
+
+  background:
+    linear-gradient(
+      145deg,
+      #152b40,
+      #0b1929
+    );
+
+  color:#dce6f1;
+
+  border:1px solid #36536d;
+
+  border-radius:15px;
+
+  text-align:center;
+
+  font-size:14px;
+  font-weight:900;
+
+  cursor:pointer;
+
+  box-shadow:
+    0 7px 20px rgba(0,0,0,.25);
+
+  transition:
+    transform .18s ease,
+    background .18s ease,
+    border-color .18s ease,
+    box-shadow .18s ease;
+}
+
+
+.category:hover{
+
+  transform:translateY(-1px);
+
+  border-color:#36536d;
+}
+
+
+.category.active{
+
+  background:
+    linear-gradient(
+      135deg,
+      #36536d,
+      #f8bd38
+    );
+
+  color:#ffffff;
+
+  border-color:#f8bd38;
+
+  box-shadow:
+    0 8px 25px rgba(48,86,125,.28);
+}
+
+
+/* =========================================================
+   フィルター・並び替え
+========================================================= */
+
+.filter-box{
+
+  margin-bottom:14px;
+
+  padding:12px;
+
+  background:
+    linear-gradient(
+      145deg,
+      #0b1929,
+      #0b1929
+    );
+
+  border:1px solid #36536d;
+
+  border-radius:15px;
+
+  color:#dce6f1;
+}
+
+
+.sort-box{
+
+  background:#0b1929;
+
+  color:#dce6f1;
+
+  border:1px solid #36536d;
+
+  border-radius:14px;
+}
+
+
+/* =========================================================
+   セクションタイトル
+========================================================= */
+
+.section-title{
+
+  margin:20px 0 12px;
+}
+
+
+.section-title h2{
+
+  margin:0;
+
+  color:#ffffff;
+
+  font-size:20px;
+  font-weight:950;
+
+  letter-spacing:.2px;
+}
+
+
+.section-title span{
+
+  color:#f8bd38;
+
+  font-size:13px;
+  font-weight:700;
+}
+
+
+/* =========================================================
+   投稿カード
+========================================================= */
+
+.post{
+
+  position:relative;
+
+  overflow:hidden;
+
+  margin-bottom:14px;
+
+  padding:18px;
+
+  background:
+    linear-gradient(
+      145deg,
+      #0b1929 0%,
+      #0b1929 100%
+    );
+
+  color:#dce6f1;
+
+  border:1px solid #36536d;
+
+  border-radius:18px;
+
+  box-shadow:
+    0 12px 32px rgba(0,0,0,.38);
+
+  transition:
+    transform .18s ease,
+    border-color .18s ease,
+    box-shadow .18s ease;
+}
+
+
+.post:hover{
+
+  border-color:#36536d;
+
+  box-shadow:
+    0 15px 38px rgba(0,0,0,.45);
+}
+
+
+/* 左アクセントライン */
+
+.post::before{
+
+  content:"";
+
+  position:absolute;
+
+  left:0;
+  top:0;
+  bottom:0;
+
+  width:3px;
+
+  background:
+    linear-gradient(
+      180deg,
+      #f8bd38,
+      #36536d
+    );
+
+  box-shadow:
+    0 0 12px rgba(48,86,125,.18);
+}
+
+
+/* =========================================================
+   投稿カテゴリー
+========================================================= */
+
+.post-category{
+
+  display:inline-block;
+
+  margin-bottom:8px;
+
+  padding:5px 10px;
+
+  background:#152b40;
+
+  color:#dce6f1;
+
+  border:1px solid #36536d;
+
+  border-radius:999px;
+
+  font-size:12px;
+
+  font-weight:900;
+}
+
+
+/* =========================================================
+   投稿者
+========================================================= */
+.official-badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  vertical-align:middle;
+  margin-left:5px;
+  padding:0;
+  border:0;
+  background:transparent;
+  cursor:pointer;
+  width:21px;
+  height:21px;
+  box-shadow:none;
+  min-width:0;
+  flex:none;
+}
+.post-author{
+
+  margin-bottom:5px;
+
+  color:#9aafc4;
+
+  font-size:13px;
+
+  font-weight:800;
+}
+
+
+/* =========================================================
+   投稿場所
+========================================================= */
+
+.post-location{
+
+  color:#9aafc4;
+
+  font-size:12px;
+}
+
+
+/* =========================================================
+   投稿タイトル
+========================================================= */
+
+.post h3{
+
+  margin:6px 0;
+
+  color:#ffffff;
+
+  font-size:18px;
+
+  font-weight:950;
+
+  letter-spacing:.2px;
+
+  line-height:1.4;
+}
+
+
+/* =========================================================
+   投稿本文
+========================================================= */
+
+.post p{
+
+  margin:8px 0;
+
+  color:#dce6f1;
+
+  line-height:1.7;
+
+  font-size:14px;
+
+  word-break:break-word;
+}
+
+
+.post small{
+
+  color:#9aafc4;
+
+  font-size:11px;
+}
+
+
+/* =========================================================
+   返信エリア
+========================================================= */
+
+.reply-area{
+
+  margin-top:14px;
+
+  padding-top:12px;
+
+  border-top:1px solid #152b40;
+}
+
+
+.reply-title{
+
+  margin-bottom:8px;
+
+  color:#dce6f1;
+
+  font-size:14px;
+
+  font-weight:900;
+}
+
+
+.reply{
+
+  margin-top:7px;
+
+  padding:10px;
+
+  background:#0b1929;
+
+  color:#dce6f1;
+
+  border:1px solid #152b40;
+
+  border-radius:10px;
+}
+
+
+.reply-author{
+
+  color:#9aafc4;
+
+  font-size:12px;
+
+  font-weight:800;
+}
+
+
+.reply-body{
+
+  margin-top:4px;
+
+  color:#dce6f1;
+
+  font-size:14px;
+
+  line-height:1.5;
+
+  word-break:break-word;
+}
+
+
+.reply-date{
+
+  margin-top:4px;
+
+  color:#9aafc4;
+
+  font-size:11px;
+}
+
+
+/* =========================================================
+   返信ボタン
+========================================================= */
+
+.reply-button{
+
+  margin-top:10px;
+
+  padding:9px 13px;
+
+  border:none;
+
+  border-radius:10px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #36536d,
+      #f8bd38
+    ) !important;
+
+  color:#ffffff !important;
+
+  font-size:13px;
+
+  font-weight:900;
+
+  cursor:pointer;
+
+  box-shadow:
+    0 5px 16px rgba(48,86,125,.20);
+
+  transition:.18s ease;
+}
+
+.reply-button:hover{
+  filter:brightness(1.08);
+}
+
+.reply-button:active{
+  transform:scale(.95);
+}
+
+
+/* =========================================================
+   返信フォーム
+========================================================= */
+
+.reply-form{
+
+  display:none;
+
+  margin-top:10px;
+}
+
+
+.reply-form input,
+.reply-form textarea{
+
+  margin-bottom:8px;
+
+  padding:10px;
+}
+
+
+.reply-form textarea{
+
+  min-height:80px;
+}
+
+
+.reply-submit{
+
+  padding:10px 14px;
+
+  border:none;
+
+  border-radius:9px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #36536d,
+      #f8bd38
+    );
+
+  color:white;
+
+  font-weight:900;
+
+  cursor:pointer;
+}
+
+
+/* =========================================================
+   いいね
+========================================================= */
+
+.like-button{
+
+  padding:9px 12px;
+
+  border:none;
+
+  border-radius:10px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #36536d,
+      #f8bd38
+    );
+
+  color:white;
+
+  font-weight:900;
+
+  cursor:pointer;
+
+  box-shadow:
+    0 5px 16px rgba(48,86,125,.20);
+
+  transition:.18s ease;
+}
+
+
+.like-button:hover{
+  filter:brightness(1.08);
+}
+
+
+.like-button:active{
+  transform:scale(.95);
+}
+
+
+.like-button.liked{
+
+  background:#152b40;
+
+  color:#f8bd38;
+
+  border:1px solid #f8bd38;
+
+  box-shadow:
+    0 4px 12px rgba(48,86,125,.10);
+}
+
+
+/* いいね数 */
+
+[id^="like-count-"]{
+
+  margin-left:5px;
+
+  color:#f8bd38;
+
+  font-weight:900;
+}
+
+
+/* =========================================================
+   通報
+========================================================= */
+
+.report-button{
+
+  margin-top:10px;
+
+  padding:9px 13px;
+
+  border:1px solid #4b2929;
+
+  border-radius:9px;
+
+  background:#0b1929 !important;
+
+  color:#ff8989 !important;
+
+  font-size:13px;
+
+  font-weight:900;
+
+  cursor:pointer;
+
+  transition:.18s ease;
+}
+
+
+.report-button:hover{
+
+  background:#211716 !important;
+
+  border-color:#704040 !important;
+}
+
+
+/* =========================================================
+   通報フォーム
+========================================================= */
+
+.report-form{
+
+  display:none;
+
+  margin-top:10px;
+
+  padding:12px;
+
+  background:#0b1929;
+
+  color:#eeeeee;
+
+  border:1px solid #493333;
+
+  border-radius:10px;
+}
+
+
+.report-form select,
+.report-form input{
+
+  width:100%;
+
+  padding:10px;
+
+  margin-bottom:8px;
+}
+
+
+.report-submit{
+
+  padding:10px 14px;
+
+  border:none;
+
+  border-radius:8px;
+
+  background:#b91c1c;
+
+  color:white;
+
+  font-weight:900;
+
+  cursor:pointer;
+}
+
+
+/* =========================================================
+   モーダル
+========================================================= */
+
+.modal{
+
+  display:none;
+
+  position:fixed;
+
+  inset:0;
+
+  z-index:100;
+
+  padding:20px;
+
+  overflow-y:auto;
+
+  background:rgba(0,0,0,.78);
+
+  backdrop-filter:blur(7px);
+
+  -webkit-backdrop-filter:blur(7px);
+}
+
+
+/* =========================================================
+   モーダルボックス
+========================================================= */
+
+.modal-box{
+
+  width:100%;
+
+  max-width:600px;
+
+  margin:40px auto;
+
+  padding:20px;
+
+  background:
+    linear-gradient(
+      145deg,
+      #0b1929,
+      #0b1929
+    );
+
+  color:#dce6f1;
+
+  border:1px solid #36536d;
+
+  border-radius:20px;
+
+  box-shadow:
+    0 25px 70px rgba(0,0,0,.65);
+}
+
+
+.modal-box h2{
+
+  margin-top:0;
+
+  color:#ffffff;
+
+  font-size:21px;
+
+  font-weight:950;
+}
+
+
+/* =========================================================
+   モーダル送信
+========================================================= */
+
+.submit{
+
+  width:100%;
+
+  padding:14px;
+
+  border:none;
+
+  border-radius:12px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #36536d,
+      #f8bd38,
+      #f8bd38
+    );
+
+  color:white;
+
+  font-size:16px;
+
+  font-weight:950;
+
+  cursor:pointer;
+
+  box-shadow:
+    0 7px 20px rgba(48,86,125,.22);
+
+  transition:.18s ease;
+}
+
+
+.submit:hover{
+  filter:brightness(1.08);
+}
+
+
+.submit:active{
+  transform:scale(.98);
+}
+
+
+.submit:disabled{
+
+  opacity:.6;
+
+  cursor:not-allowed;
+}
+
+
+/* =========================================================
+   閉じるボタン
+========================================================= */
+
+.close{
+
+  width:100%;
+
+  padding:12px;
+
+  margin-top:8px;
+
+  border:1px solid #36536d;
+
+  border-radius:11px;
+
+  background:#0b1929;
+
+  color:#dce6f1;
+
+  font-size:15px;
+
+  font-weight:800;
+
+  cursor:pointer;
+
+  transition:.18s ease;
+}
+
+
+.close:hover{
+
+  background:#152b40;
+
+  border-color:#36536d;
+}
+
+
+/* =========================================================
+   ラベル
+========================================================= */
+
+label{
+
+  color:#dce6f1;
+
+  font-size:13px;
+
+  font-weight:800;
+}
+
+
+/* =========================================================
+   空状態
+========================================================= */
+
+.empty{
+
+  padding:30px 10px;
+
+  color:#9aafc4;
+
+  text-align:center;
+
+  font-size:14px;
+}
+
+
+/* =========================================================
+   ステータス
+========================================================= */
+
+.status{
+
+  margin:10px;
+
+  color:#9aafc4;
+
+  text-align:center;
+
+  font-size:13px;
+}
+
+
+/* =========================================================
+   スクロールバー
+========================================================= */
+
+::-webkit-scrollbar{
+
+  width:6px;
+}
+
+
+::-webkit-scrollbar-track{
+
+  background:#0b1929;
+}
+
+
+::-webkit-scrollbar-thumb{
+
+  background:#36536d;
+
+  border-radius:10px;
+}
+
+
+::-webkit-scrollbar-thumb:hover{
+
+  background:#f8bd38;
+}
+
+
+/* =========================================================
+   選択範囲
+========================================================= */
+
+::selection{
+
+  background:rgba(48,86,125,.30);
+
+  color:#ffffff;
+}
+
+
+/* =========================================================
+   スマホ
+========================================================= */
+
+@media(max-width:600px){
+
+  header{
+
+    padding:28px 14px 25px;
+  }
+
+
+  header h1{
+
+    font-size:25px;
+  }
+
+
+  header p{
+
+    font-size:12px;
+  }
+
+
+  .container{
+
+    padding:14px 11px 30px;
+  }
+
+
+  .post-button{
+
+    padding:16px;
+
+    font-size:17px;
+  }
+
+
+  .categories{
+
+    grid-template-columns:
+      repeat(2,1fr);
+
+    gap:9px;
+  }
+
+
+  .category{
+
+    min-height:62px;
+
+    padding:15px 6px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    font-size:13px;
+  }
+
+
+  .post{
+
+    padding:16px;
+
+    border-radius:16px;
+  }
+
+
+  .post h3{
+
+    font-size:17px;
+  }
+
+
+  .post p{
+
+    font-size:14px;
+
+    line-height:1.65;
+  }
+
+
+  .modal{
+
+    padding:12px;
+  }
+
+
+  .modal-box{
+
+    margin:25px auto;
+
+    padding:17px;
+
+    border-radius:17px;
+  }
+
+}
+
+
+/* =========================================================
+   小さいスマホ
+========================================================= */
+
+@media(max-width:380px){
+
+  header h1{
+
+    font-size:22px;
+  }
+
+
+  .container{
+
+    padding-left:9px;
+    padding-right:9px;
+  }
+
+
+  .category{
+
+    font-size:12px;
+  }
+
+
+  .post{
+
+    padding:14px;
+  }
+
+}
+/* いいね切り替え時のサイズを固定 */
+.like-button{
+  min-width:140px;
+  height:40px;
+  border:1px solid transparent;
+  white-space:nowrap;
+  vertical-align:middle;
+  transition:
+    background .18s ease,
+    color .18s ease,
+    box-shadow .18s ease;
+}
+
+.like-button:active{
+  transform:none;
+}
+
+.like-button.liked{
+  border:1px solid #f8bd38;
+}
+
+/* NAVY MOBILE LAYOUT — presentation overrides */
+:root{color-scheme:dark;--main:#f8bd38;--main-light:#ffd36c;--main-dark:#c48a12;--bg:#081624;--bg-deep:#071320;--panel:#102337;--panel-2:#152b40;--panel-3:#1b354d;--border:#304a63;--border-light:#58728a;--text:#f4f7fb;--text-soft:#dce6f1;--sub:#a8b9ca;--muted:#90a5ba}
+html{background:var(--bg);scroll-padding-bottom:100px}
+body{background:radial-gradient(ellipse at 50% 18%,#10283e 0,transparent 55%),#081624;min-height:100svh;line-height:1.6;padding-bottom:calc(100px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+button,input,select,textarea{font-family:inherit}button{touch-action:manipulation}button:focus-visible,summary:focus-visible{outline:3px solid #ffd36c;outline-offset:3px}img{max-width:100%}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:24px max(16px,calc((100% - 800px)/2));padding-top:calc(24px + env(safe-area-inset-top));background:#081725;border-bottom:3px solid #f8bd38;box-shadow:none;text-align:left;overflow:visible}
+header::after{display:none}header h1{display:flex;align-items:center;gap:10px;margin:0;font-size:clamp(15px,4.4vw,25px);letter-spacing:0;text-shadow:none;line-height:1.4;white-space:nowrap}.brand-icon{display:grid;place-items:center;flex-shrink:0;width:40px;height:42px;font-size:26px;background:#192c36;border:1px solid #7d6936;border-radius:12px}header p{grid-column:1/-1;grid-row:2;color:#a8b9ca;font-size:12px;font-weight:400}
+#auth-area{margin:0!important;text-align:right}#auth-area button{min-height:44px;padding:9px 10px!important;font-size:12px!important;margin:0!important;background:#152b40!important;color:#f0f5fa!important;border:1px solid #304a63!important;border-radius:10px!important;box-shadow:none!important}#auth-area:has(button[onclick="logoutUser()"]) {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;text-align:left}#auth-area>div{flex-basis:100%;margin:0!important;overflow-wrap:anywhere}
+#top-notice-button{grid-column:1/-1;width:100%!important;max-width:none!important;margin:0!important;padding:11px 14px!important;background:#152b40!important;color:#f5cf74!important;box-shadow:none!important;text-align:left}#top-notice-button[hidden]{display:none!important}
+.container{width:100%;max-width:832px;margin:0 auto;padding:18px 16px}
+.region-bar{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);gap:7px;align-items:center;margin-bottom:14px}.region-chip{min-height:42px;border:1px solid #60768b;background:transparent;color:#e7edf5;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}.region-chip.active{background:#f8bd38;color:#091624;border-color:#f8bd38}.region-bar select{min-width:0;width:100%;height:42px;margin:0;padding:8px 9px;border-radius:999px!important;font-size:13px;background:#0d2032!important}
+.categories{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding:0 0 7px;margin:0 0 12px;scrollbar-width:thin;scrollbar-color:#304a63 transparent}.category{flex:0 0 auto;min-height:42px;padding:9px 15px;font-size:13px;line-height:1.5;background:transparent;color:#e1e9f2;border:1px solid #60768b;border-radius:999px;box-shadow:none;white-space:nowrap}.category:hover{transform:none}.category.active{background:#f8bd38;color:#091624;border-color:#f8bd38;box-shadow:none}.category[data-category="求人・仕事募集"]:not(.active){color:#ffda80;border-color:#9a7935;background:#29281f}
+.search-panel{margin:4px 0 22px;color:#9eb3c7;font-size:13px}.search-panel summary{cursor:pointer;min-height:40px;padding:8px 0}.search-box{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px;margin:4px 0 0;background:#102337;box-shadow:none}.search-input{min-width:0;margin:0!important}.search-button{width:auto;margin:0;padding:8px 16px;box-shadow:none}.clear-button{grid-column:1/-1;width:auto;justify-self:end;margin:0;padding:5px 10px;min-height:36px;font-weight:400;background:none;border:none;box-shadow:none;color:#acbfd1}
+.feed-heading{display:flex;justify-content:space-between;align-items:center;position:relative;border-bottom:1px solid #304a63;padding-bottom:15px;margin-bottom:12px}.feed-heading::after{content:"";position:absolute;left:0;bottom:-2px;width:110px;height:3px;border-radius:4px;background:#f8bd38}.feed-heading h2{margin:0;font-size:22px;font-weight:900;letter-spacing:-.5px}.feed-heading span{font-size:12px;color:#a8b9ca}.status{color:#a8b9ca;font-size:13px;text-align:center;margin:16px 0}.status:empty{display:none}
+.post{background:#102337;border:1px solid #2c435a;box-shadow:0 8px 22px #0002;padding:16px;border-radius:16px;margin-bottom:14px;overflow-wrap:anywhere}.post:hover{box-shadow:0 8px 22px #0002;border-color:#49647d}.post::before{display:none}.post-category{background:#1b344c;border-color:#3e5973;color:#dce8f4}.post h3{font-size:18px;line-height:1.6}.post p{font-size:15px;line-height:1.85}.post small,.reply-date{color:#9bb0c4}.post div[style*="color:#555"]{color:#a8b9ca!important}.reply{background:#0b1b2c;border-color:#2b435a}.reply-button{background:#1c3a55!important;color:#e7f2ff!important;border:1px solid #466785;box-shadow:none}.like-button{background:#152c42!important;color:#dde8f4!important;border:1px solid #436079!important;box-shadow:none!important;transform:none!important;min-height:40px}.like-button.liked{background:#3b321e!important;color:#ffda7e!important;border-color:#bf9337!important}.report-button{min-height:40px}.submit,.reply-submit,.search-button{background:#f8bd38;color:#081624;box-shadow:none}
+input,select,textarea,.search-input{background:#0b1b2c!important;color:#f0f5fa!important;border-color:#3c5872!important;font-size:16px}input::placeholder,textarea::placeholder{color:#91a7bc}input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px #f8bd3820!important;border-color:#f8bd38!important}.close{background:#1a3046;color:#dce6f1;border-color:#3a536b}
+.post-button{position:fixed;z-index:40;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:auto;min-width:158px;min-height:52px;margin:0;padding:12px 25px;background:#f8bd38;color:#081624;border:1px solid #ffda7e;border-radius:999px;font-size:16px;box-shadow:0 6px 25px #0008}.post-button:hover{box-shadow:0 6px 25px #0008}.post-button:active{transform:translateX(-50%) scale(.98)}
+.modal{padding:16px;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom));overscroll-behavior:contain}.modal-box{max-width:600px;margin:16px auto;padding:20px;background:#102337;border-color:#3b5670;overflow-wrap:anywhere}.modal-box button{min-height:44px;max-width:100%}.modal-box img{max-width:100%}.modal-box [style*="color:#666"]{color:#a8b9ca!important}
+@media(max-width:360px){header{padding-left:12px;padding-right:12px;gap:8px}header h1{gap:6px;font-size:15px}.brand-icon{width:32px;height:36px;font-size:23px}#auth-area button{font-size:11px!important;padding:8px!important}.container{padding:16px 12px}.region-bar{gap:5px}.region-chip{padding:8px 9px;font-size:12px}.region-bar select{font-size:12px;padding-left:6px}.modal{padding-left:8px;padding-right:8px}.modal-box{padding:16px}}
+@media(min-width:700px){header{padding-top:32px;padding-bottom:24px}header p{font-size:14px}.container{padding-top:26px}.category{font-size:14px}.region-bar{grid-template-columns:auto auto auto minmax(140px,220px);justify-content:start;gap:10px}.post{padding:24px}.feed-heading h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
+
+.block-settings {
+  border:1px solid #36536d;
+  border-radius:12px;
+  padding:12px;
+  margin:16px 0;
+}
+.block-settings summary { cursor:pointer; font-weight:bold; padding:4px 0; }
+.block-settings [data-block-list] { margin-top:8px; color:#dce6f1; }
+.blocked-user-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.blocked-user-row span { overflow-wrap:anywhere; }
+.blocked-user-row button,.block-profile-button {
+  min-height:44px;
+  padding:8px 12px;
+  color:#ffe1e1;
+  background:#321b23;
+  border:1px solid #ff8f8f;
+  border-radius:8px;
+  cursor:pointer;
+}
+.blocked-user-row button { flex-shrink:0; margin-top:8px; }
+.block-profile-button { width:100%; }
+</style>
+</head>
+
+
+<body>
+
+<header>
+
+<h1><span class="brand-icon" aria-hidden="true">🚛</span><span>全国トラック掲示板</span></h1>
+
+<p>
+ドライバー同士で、現場の声をつなごう。
+</p>
+
+<div id="auth-area" style="margin-top:15px;">
+
+<button
+onclick="openAuthModal()"
+style="
+background:linear-gradient(135deg,#36536d,#f8bd38);
+color:white;
+border:none;
+border-radius:10px;
+padding:11px 18px;
+font-weight:bold;
+font-size:14px;
+"
+>
+ログイン / 登録
+</button>
+
+</div>
+
+
+</header>
+
+
+<main class="container">
+<nav class="region-bar" aria-label="地域で絞り込み">
+<button type="button" class="region-chip" data-region="福岡県" onclick="selectRegion('福岡県')">📍 福岡</button>
+<button type="button" class="region-chip" data-region="九州" onclick="selectRegion('九州')">📍 九州</button>
+<button type="button" class="region-chip active" data-region="すべて" onclick="selectRegion('すべて')">全国</button>
+<select
+id="prefecture-filter"
+onchange="filterPrefecture()"
+>
+
+<option value="すべて">都道府県</option>
+<option value="九州">九州全域</option>
+
+<option value="北海道">北海道</option>
+<option value="青森県">青森県</option>
+<option value="岩手県">岩手県</option>
+<option value="宮城県">宮城県</option>
+<option value="秋田県">秋田県</option>
+<option value="山形県">山形県</option>
+<option value="福島県">福島県</option>
+
+<option value="茨城県">茨城県</option>
+<option value="栃木県">栃木県</option>
+<option value="群馬県">群馬県</option>
+<option value="埼玉県">埼玉県</option>
+<option value="千葉県">千葉県</option>
+<option value="東京都">東京都</option>
+<option value="神奈川県">神奈川県</option>
+
+<option value="新潟県">新潟県</option>
+<option value="富山県">富山県</option>
+<option value="石川県">石川県</option>
+<option value="福井県">福井県</option>
+<option value="山梨県">山梨県</option>
+<option value="長野県">長野県</option>
+<option value="岐阜県">岐阜県</option>
+<option value="静岡県">静岡県</option>
+<option value="愛知県">愛知県</option>
+
+<option value="三重県">三重県</option>
+<option value="滋賀県">滋賀県</option>
+<option value="京都府">京都府</option>
+<option value="大阪府">大阪府</option>
+<option value="兵庫県">兵庫県</option>
+<option value="奈良県">奈良県</option>
+<option value="和歌山県">和歌山県</option>
+
+<option value="鳥取県">鳥取県</option>
+<option value="島根県">島根県</option>
+<option value="岡山県">岡山県</option>
+<option value="広島県">広島県</option>
+<option value="山口県">山口県</option>
+
+<option value="徳島県">徳島県</option>
+<option value="香川県">香川県</option>
+<option value="愛媛県">愛媛県</option>
+<option value="高知県">高知県</option>
+
+<option value="福岡県">福岡県</option>
+<option value="佐賀県">佐賀県</option>
+<option value="長崎県">長崎県</option>
+<option value="熊本県">熊本県</option>
+<option value="大分県">大分県</option>
+<option value="宮崎県">宮崎県</option>
+<option value="鹿児島県">鹿児島県</option>
+<option value="沖縄県">沖縄県</option>
+
+</select>
+</nav>
+<nav class="categories" aria-label="投稿カテゴリ">
+<button type="button" class="category active" data-category="すべて" onclick="filterCategory('すべて')">すべて</button>
+<button type="button" class="category" data-category="雑談" onclick="filterCategory('雑談')">💬 雑談</button>
+<button type="button" class="category" data-category="道路・待機場所" onclick="filterCategory('道路・待機場所')">🛣️ 道路・待機場所</button>
+<button type="button" class="category" data-category="運送情報" onclick="filterCategory('運送情報')">🚛 運送情報</button>
+<button type="button" class="category" data-category="求人・仕事募集" onclick="filterCategory('求人・仕事募集')">💼 求人・仕事募集</button>
+</nav>
+<details class="search-panel">
+<summary>🔍 キーワードで探す</summary>
+<div class="search-box">
+<input id="search" class="search-input" type="search" aria-label="投稿を検索" placeholder="4t・大型・トレーラー・求人など">
+<button type="button" class="search-button" onclick="searchPosts()">検索</button>
+<button type="button" class="clear-button" onclick="clearSearch()">検索をクリア</button>
+</div>
+</details>
+<div class="feed-heading"><h2>みんなの投稿</h2><span>新着順</span></div>
+<div id="status" class="status" role="status">投稿を読み込み中...</div>
+<div id="posts"></div>
+<button type="button" class="post-button" onclick="openModal()">＋ 投稿する</button>
+</main>
+<!-- =========================
+     ログイン・新規登録モーダル
+========================= -->
+
+<div
+class="modal"
+id="auth-modal"
+>
+
+<div class="modal-box">
+
+<h2 id="auth-title">
+🔐 ログイン
+</h2>
+
+<label>メールアドレス</label>
+
+<input
+id="auth-email"
+type="email"
+placeholder="メールアドレス"
+>
+
+<label>パスワード</label>
+
+<input
+id="auth-password"
+type="password"
+placeholder="パスワード"
+>
+
+<button
+class="submit"
+onclick="loginUser()"
+id="login-button"
+>
+ログイン
+</button>
+
+<button
+class="close"
+onclick="signupUser()"
+id="signup-button"
+>
+新規登録はこちら
+</button>
+
+<button
+class="close"
+onclick="closeAuthModal()"
+>
+閉じる
+</button>
+
+</div>
+
+</div>
+<!-- =========================
+     マイページ
+========================= -->
+
+<div
+class="modal"
+id="mypage-modal"
+>
+
+<div class="modal-box">
+
+<h2>
+📋 マイページ
+</h2>
+
+<div
+id="mypage-content"
+style="
+margin-top:15px;
+"
+>
+読み込み中...
+</div>
+
+</div>
+
+</div>
+<!-- =========================
+     プロフィールモーダル
+========================= -->
+
+<div
+class="modal"
+id="profile-modal"
+>
+
+<div class="modal-box">
+
+<h2>
+👤 プロフィール
+</h2>
+
+<label>プロフィール画像</label>
+
+<input
+id="profile-avatar"
+type="file"
+accept="image/*"
+onchange="previewProfileAvatar(event)"
+>
+
+<div
+id="profile-avatar-preview"
+style="
+margin:10px 0 15px;
+text-align:center;
+"
+>
+  <div style="
+    width:110px;
+    height:110px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:50%;
+    background:#0b1929;
+    border:1px solid #36536d;
+    color:#9aafc4;
+    font-size:42px;
+  ">
+    👤
+  </div>
+</div>
+
+<label>ニックネーム</label>
+
+<input
+id="profile-nickname"
+type="text"
+maxlength="30"
+placeholder="例：福岡トラック太郎"
+>
+
+<label>都道府県</label>
+
+<select id="profile-prefecture">
+
+<option value="">選択してください</option>
+
+<option>北海道</option>
+<option>青森県</option>
+<option>岩手県</option>
+<option>宮城県</option>
+<option>秋田県</option>
+<option>山形県</option>
+<option>福島県</option>
+<option>茨城県</option>
+<option>栃木県</option>
+<option>群馬県</option>
+<option>埼玉県</option>
+<option>千葉県</option>
+<option>東京都</option>
+<option>神奈川県</option>
+<option>新潟県</option>
+<option>富山県</option>
+<option>石川県</option>
+<option>福井県</option>
+<option>山梨県</option>
+<option>長野県</option>
+<option>岐阜県</option>
+<option>静岡県</option>
+<option>愛知県</option>
+<option>三重県</option>
+<option>滋賀県</option>
+<option>京都府</option>
+<option>大阪府</option>
+<option>兵庫県</option>
+<option>奈良県</option>
+<option>和歌山県</option>
+<option>鳥取県</option>
+<option>島根県</option>
+<option>岡山県</option>
+<option>広島県</option>
+<option>山口県</option>
+<option>徳島県</option>
+<option>香川県</option>
+<option>愛媛県</option>
+<option>高知県</option>
+<option>福岡県</option>
+<option>佐賀県</option>
+<option>長崎県</option>
+<option>熊本県</option>
+<option>大分県</option>
+<option>宮崎県</option>
+<option>鹿児島県</option>
+<option>沖縄県</option>
+
+</select>
+
+<label>車種</label>
+
+<select id="profile-truck-type">
+
+<option value="">選択してください</option>
+
+<option>軽貨物</option>
+<option>2t</option>
+<option>4t</option>
+<option>大型</option>
+<option>トレーラー</option>
+<option>その他</option>
+
+</select>
+
+<label>自己紹介</label>
+
+<textarea
+id="profile-bio"
+maxlength="500"
+placeholder="ドライバー歴、仕事内容など"
+></textarea>
+
+<button
+class="submit"
+onclick="saveProfile()"
+>
+プロフィールを保存
+</button>
+
+<button
+class="close"
+onclick="closeProfileModal()"
+>
+閉じる
+</button>
+
+</div>
+
+</div>
+<!-- 投稿モーダル -->
+
+<div
+class="modal"
+id="modal"
+>
+
+<div class="modal-box">
+
+<h2>投稿する</h2>
+
+
+<label>ニックネーム</label>
+
+<input
+id="author"
+type="text"
+maxlength="30"
+placeholder="例：福岡トラック太郎"
+>
+
+
+<!-- カテゴリ -->
+
+<label>カテゴリ</label>
+
+<select id="category">
+
+<option value="求人・仕事募集">
+求人・仕事募集
+</option>
+
+<option value="運送情報">
+運送情報
+</option>
+
+<option value="道路・待機場所">
+道路・待機場所
+</option>
+
+<option value="雑談">
+雑談
+</option>
+
+</select>
+
+
+<!-- 都道府県 -->
+
+<label>都道府県</label>
+
+<select id="prefecture">
+
+<option value="福岡県">福岡県</option>
+<option value="佐賀県">佐賀県</option>
+<option value="長崎県">長崎県</option>
+<option value="熊本県">熊本県</option>
+<option value="大分県">大分県</option>
+<option value="宮崎県">宮崎県</option>
+<option value="鹿児島県">鹿児島県</option>
+<option value="沖縄県">沖縄県</option>
+
+<option value="北海道">北海道</option>
+<option value="青森県">青森県</option>
+<option value="岩手県">岩手県</option>
+<option value="宮城県">宮城県</option>
+<option value="秋田県">秋田県</option>
+<option value="山形県">山形県</option>
+<option value="福島県">福島県</option>
+
+<option value="茨城県">茨城県</option>
+<option value="栃木県">栃木県</option>
+<option value="群馬県">群馬県</option>
+<option value="埼玉県">埼玉県</option>
+<option value="千葉県">千葉県</option>
+<option value="東京都">東京都</option>
+<option value="神奈川県">神奈川県</option>
+
+<option value="新潟県">新潟県</option>
+<option value="富山県">富山県</option>
+<option value="石川県">石川県</option>
+<option value="福井県">福井県</option>
+<option value="山梨県">山梨県</option>
+<option value="長野県">長野県</option>
+<option value="岐阜県">岐阜県</option>
+<option value="静岡県">静岡県</option>
+<option value="愛知県">愛知県</option>
+
+<option value="三重県">三重県</option>
+<option value="滋賀県">滋賀県</option>
+<option value="京都府">京都府</option>
+<option value="大阪府">大阪府</option>
+<option value="兵庫県">兵庫県</option>
+<option value="奈良県">奈良県</option>
+<option value="和歌山県">和歌山県</option>
+
+<option value="鳥取県">鳥取県</option>
+<option value="島根県">島根県</option>
+<option value="岡山県">岡山県</option>
+<option value="広島県">広島県</option>
+<option value="山口県">山口県</option>
+
+<option value="徳島県">徳島県</option>
+<option value="香川県">香川県</option>
+<option value="愛媛県">愛媛県</option>
+<option value="高知県">高知県</option>
+
+</select>
+
+
+<label>タイトル</label>
+
+<input
+id="title"
+type="text"
+maxlength="100"
+placeholder="タイトルを入力"
+>
+
+
+<label>本文</label>
+
+<textarea
+id="body"
+maxlength="2000"
+placeholder="内容を入力"
+></textarea>
+<label>画像（任意）</label>
+
+<input
+id="post-image"
+type="file"
+accept="image/*"
+>
+
+<div
+id="post-image-preview"
+style="margin-top:8px;"
+></div>
+
+<button
+class="submit"
+onclick="addPost()"
+>
+投稿する
+</button>
+
+
+<button
+class="close"
+onclick="closeModal()"
+>
+キャンセル
+</button>
+
+</div>
+
+</div>
+
+
+
+<script type="module">
+
+import {
+createClient
+}
+from
+"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+
+const SUPABASE_URL =
+"https://rwhsxtzzpwddkmtjszzc.supabase.co";
+
+
+const SUPABASE_KEY =
+"sb_publishable_0H09q8OgCLAVQIgQZ_VQkQ_RfPFB_hS";
+
+
+const supabase =
+createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+
+let currentCategory =
+"すべて";
+
+let currentSearch =
+"";
+let currentPrefecture =
+"すべて";
+let likedPosts = new Set();
+let currentUser = null;
+let boardRequest = 0;
+let myPageRequest = 0;
+const uuidPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
+async function loadBlockIds(userId){
+  const ids = new Set();
+  if(!userId) return ids;
+
+  const pageSize = 100;
+  for(let offset = 0;; offset += pageSize){
+    const {data, error} = await supabase.from("user_blocks")
+      .select("blocked_id").eq("blocker_id",userId)
+      .order("blocked_id").range(offset,offset + pageSize - 1);
+    if(error) throw error;
+    for(const row of data || []) ids.add(row.blocked_id);
+    if(!data || data.length < pageSize) return ids;
+  }
+}
+
+function filterBlockedAuthors(rows, ids){
+  return (rows || []).filter(row => !ids.has(row.user_id));
+}
+
+function skipBlockedSenders(query, ids){
+  const values = [...ids].filter(id => uuidPattern.test(id));
+  // Keep system notices that have no sender. Chunk filters to bound each expression.
+  for(let i = 0; i < values.length; i += 100){
+    query = query.or("from_user_id.is.null,from_user_id.not.in.(" + values.slice(i,i+100).join(",") + ")");
+  }
+  return query;
+}
+
+async function changeUserBlock(userId, targetId, shouldBlock, button){
+  if(button.disabled || userId === targetId || !uuidPattern.test(targetId)) return false;
+  button.disabled = true;
+  try{
+    const {data, error} = await supabase.auth.getUser();
+    if(error || data.user?.id !== userId) throw new Error("Session changed");
+
+    const table = supabase.from("user_blocks");
+    const {error: saveError} = shouldBlock
+      ? await table.insert({blocker_id:userId, blocked_id:targetId})
+      : await table.delete().eq("blocker_id",userId).eq("blocked_id",targetId);
+    if(saveError && !(shouldBlock && saveError.code === "23505")) throw saveError;
+    return true;
+  }catch(error){
+    console.error("ブロック設定エラー:",error);
+    alert("ブロック設定を保存できませんでした。時間をおいてもう一度お試しください。");
+    return false;
+  }finally{
+    button.disabled = false;
+  }
+}
+
+async function renderBlockSettings(section, userId, ids){
+  if(!ids.size) return;
+  const list = section.querySelector("[data-block-list]");
+  try{
+    const names = new Map();
+    if(ids.size){
+      const values = [...ids];
+      for(let i = 0; i < values.length; i += 100){
+        const {data,error} = await supabase.from("profiles").select("id,nickname")
+          .in("id",values.slice(i,i+100));
+        if(error) console.error("ブロック中のユーザー名を取得できませんでした:",error);
+        for(const profile of data || []) names.set(profile.id,profile.nickname);
+      }
+    }
+
+    if(!section.isConnected) return;
+    list.replaceChildren();
+    for(const id of ids){
+      const row = document.createElement("div");
+      row.className = "blocked-user-row";
+      const name = document.createElement("span");
+      name.textContent = names.get(id) || "名前未設定 (" + id.slice(0,8) + ")";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "解除";
+      button.setAttribute("aria-label",name.textContent + "のブロックを解除");
+      button.addEventListener("click",async () => {
+        if(!confirm(name.textContent + "のブロックを解除しますか？")) return;
+        if(!(await changeUserBlock(userId,id,false,button))) return;
+        await Promise.all([
+          loadPosts(),refreshTopNotice(),
+          section.isConnected ? window.openMyPage(true) : undefined
+        ]);
+      });
+      row.append(name,button);
+      list.append(row);
+    }
+  }catch(error){
+    console.error(error);
+    list.textContent = "一覧を取得できませんでした。マイページを開き直してください。";
+  }
+}
+
+/* =========================
+   安全処理
+========================= */
+function officialBadge(userId){
+  if(String(userId) !== "b018c4d7-fc58-4711-a7cb-8bffc1a46752"){
+    return "";
+  }
+
+  return `
+    <button type="button"
+      class="official-badge"
+      title="公式運営アカウント"
+      aria-label="公式運営アカウント"
+      onclick="event.stopPropagation();alert('公式運営アカウント')">
+      <svg viewBox="0 0 24 24" width="19" height="19">
+        <path fill="#2495ef"
+          d="M12 1 15 3 19 3 20 7 23 10 22 14 22 17 18 18 16 22 12 21 8 22 6 18 2 17 2 13 1 10 4 7 5 3 9 3Z"/>
+        <path d="m7.5 12 3 3 6-6"
+          fill="none"
+          stroke="white"
+          stroke-width="2.3"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+      </svg>
+    </button>
+  `;
+}
+function escapeHtml(text){
+
+return String(text ?? "")
+
+.replace(/&/g,"&amp;")
+
+.replace(/</g,"&lt;")
+
+.replace(/>/g,"&gt;")
+
+.replace(/"/g,"&quot;")
+
+.replace(/'/g,"&#039;");
+
+}
+
+
+function formatText(text){
+
+return escapeHtml(text)
+.replace(/\n/g,"<br>");
+
+}
+
+
+function formatDate(date){
+
+return new Date(date)
+.toLocaleString("ja-JP");
+
+}
+
+
+/* =========================
+   カテゴリー
+========================= */
+
+window.filterCategory =
+function(category){
+
+currentCategory =
+category;
+
+
+document
+.querySelectorAll(".category")
+.forEach(button => {
+
+button.classList.toggle(
+"active",
+button.dataset.category === category
+);
+
+});
+
+
+loadPosts();
+
+};
+
+
+/* =========================
+   検索
+========================= */
+
+window.searchPosts =
+function(){
+
+currentSearch =
+document
+.getElementById("search")
+.value
+.trim()
+.toLowerCase();
+
+
+loadPosts();
+
+};
+
+
+window.clearSearch =
+function(){
+
+document
+.getElementById("search")
+.value = "";
+
+
+currentSearch = "";
+
+
+loadPosts();
+
+};
+/* =========================
+   都道府県フィルター
+========================= */
+
+window.filterPrefecture =
+function(){
+
+currentPrefecture =
+document
+.getElementById("prefecture-filter")
+.value;
+
+
+loadPosts();
+
+};
+
+// Region shortcuts reuse the existing prefecture filter.
+window.selectRegion = function(region){
+  document.getElementById("prefecture-filter").value = region;
+  window.filterPrefecture();
+};
+function syncRegionChips(){
+  document.querySelectorAll("[data-region]").forEach(button => {
+    const active = button.dataset.region === currentPrefecture;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+}
+document.getElementById("prefecture-filter").addEventListener("change", syncRegionChips);
+const originalPrefectureFilter = window.filterPrefecture;
+window.filterPrefecture = function(){ originalPrefectureFilter(); syncRegionChips(); };
+syncRegionChips();
+document.getElementById("search").addEventListener("keydown", event => {
+  if(event.key === "Enter" && !event.isComposing) window.searchPosts();
+});
+
+/* =========================
+   投稿読み込み
+========================= */
+
+async function loadPosts(){
+const request = ++boardRequest;
+
+/* 現在のログインユーザーを最新状態にする */
+const {
+  data: { user: signedInUser },
+  error: signedInUserError
+} = await supabase.auth.getUser();
+
+if(request !== boardRequest) return;
+
+const status = document.getElementById("status");
+const area = document.getElementById("posts");
+if(signedInUserError && signedInUserError.name !== "AuthSessionMissingError"){
+  console.error("ログインユーザー取得エラー:",signedInUserError);
+  area.replaceChildren();
+  status.textContent = "ログイン状態を確認できませんでした。画面を更新してください。";
+  return;
+}
+currentUser = signedInUser || null;
+
+
+status.textContent =
+"投稿を読み込み中...";
+
+let blockedIds;
+try{
+  blockedIds = await loadBlockIds(signedInUser?.id);
+}catch(error){
+  if(request !== boardRequest) return;
+  console.error("ブロック設定取得エラー:",error);
+  area.replaceChildren();
+  status.textContent = "ブロック設定を読み込めませんでした。画面を更新してください。";
+  return;
+}
+if(request !== boardRequest) return;
+
+
+const {
+data:posts,
+error
+} =
+await supabase
+
+.from("posts")
+
+.select("*")
+
+.order(
+"created_at",
+{
+ascending:false
+}
+);
+
+
+if(request !== boardRequest) return;
+
+if(error){
+
+console.error(error);
+
+
+status.textContent =
+"投稿の読み込みに失敗しました";
+
+
+area.innerHTML =
+'<div class="empty">' +
+'データベース接続エラー' +
+'</div>';
+
+
+return;
+
+}
+
+/* 投稿の変更前後を比較するために保存 */
+loadPosts.postSnapshot = new Map(
+  posts.map(post => [String(post.id), { ...post }])
+);
+/* カテゴリー */
+
+let filteredPosts = filterBlockedAuthors(posts,blockedIds);
+if(currentCategory !== "すべて"){
+  filteredPosts = filteredPosts.filter(post => post.category === currentCategory);
+}
+/* 都道府県 */
+
+if(currentPrefecture !== "すべて"){
+
+filteredPosts =
+filteredPosts.filter(
+post =>
+currentPrefecture === "九州"
+? ["福岡県", "佐賀県", "長崎県", "熊本県", "大分県", "宮崎県", "鹿児島県"].includes(post.prefecture)
+: post.prefecture === currentPrefecture
+);
+
+}
+
+/* 検索 */
+
+if(currentSearch){
+
+filteredPosts =
+filteredPosts.filter(
+post => {
+
+const text = (
+
+(post.author || "") +
+" " +
+(post.title || "") +
+" " +
+(post.body || "") +
+" " +
+(post.category || "")
+
+).toLowerCase();
+
+
+return text.includes(
+currentSearch
+);
+
+});
+
+}
+
+
+status.textContent =
+filteredPosts.length +
+"件の投稿";
+
+
+if(filteredPosts.length === 0){
+
+area.innerHTML =
+'<div class="empty">' +
+'条件に一致する投稿がありません。' +
+'</div>';
+
+return;
+
+}
+
+
+const postIds =
+filteredPosts.map(
+post => post.id
+);
+
+
+/* ログイン中のユーザーのいいね状態を取得 */
+likedPosts = new Set();
+
+if (currentUser && postIds.length > 0) {
+  const {
+    data: userLikes,
+    error: userLikesError
+  } = await supabase
+    .from("post_likes")
+    .select("post_id")
+    .eq("user_id", currentUser.id)
+    .in("post_id", postIds);
+
+  if(request !== boardRequest) return;
+  if (userLikesError) {
+    console.error(
+      "いいね状態の取得に失敗しました:",
+      userLikesError
+    );
+  } else {
+    likedPosts = new Set(
+      (userLikes || []).map(
+        like => String(like.post_id)
+      )
+    );
+  }
+}
+
+/* 返信 */
+
+const {
+data:replies,
+error:replyError
+} =
+await supabase
+
+.from("replies")
+
+.select("*")
+
+.in("post_id",postIds)
+
+.order(
+"created_at",
+{
+ascending:true
+}
+);
+
+
+if(request !== boardRequest) return;
+
+if(replyError){
+
+console.error(replyError);
+
+}
+
+
+const replyList = filterBlockedAuthors(replies,blockedIds);
+
+// 投稿者・返信者のプロフィール画像を一括取得
+const avatarUserIds = [...new Set(
+  [...filteredPosts, ...replyList]
+    .map(item => item.user_id)
+    .filter(Boolean)
+)];
+
+const avatarMap = new Map();
+
+try{
+  for(let i = 0; i < avatarUserIds.length; i += 100){
+
+    const {data:avatarProfiles,error:avatarError} = await supabase
+      .from("profiles")
+      .select("id,avatar_url")
+      .in("id",avatarUserIds.slice(i,i+100));
+
+    if(avatarError) throw avatarError;
+
+    (avatarProfiles || []).forEach(profile => {
+      avatarMap.set(String(profile.id),profile.avatar_url);
+    });
+
+  }
+}catch(error){
+  console.error("プロフィール画像取得エラー:",error);
+}
+
+if(request !== boardRequest) return;
+
+function renderAvatar(userId){
+
+  const url = avatarMap.get(String(userId));
+
+  if(url){
+    try{
+      const safeUrl = new URL(url);
+
+      if(safeUrl.protocol === "https:"){
+        return `<img
+          src="${escapeHtml(safeUrl.href)}"
+          alt="プロフィール画像"
+          loading="lazy"
+          style="
+            width:32px;
+            height:32px;
+            object-fit:cover;
+            border-radius:50%;
+            vertical-align:middle;
+            margin-right:6px;
+            border:1px solid #405c72;
+          "
+          onerror="this.replaceWith(document.createTextNode('👤'))"
+        >`;
+      }
+    }catch(error){}
+  }
+
+  return "👤";
+
+}
+
+
+/* 投稿表示 */
+
+area.innerHTML =
+
+filteredPosts.map(
+post => {
+
+
+const postReplies =
+replyList.filter(
+
+reply =>
+String(reply.post_id) ===
+String(post.id)
+
+);
+
+
+/* 返信表示 */
+
+const repliesHtml =
+
+postReplies.length === 0
+
+?
+
+'<div style="color:#888;font-size:13px;">' +
+'まだ返信はありません' +
+'</div>'
+
+:
+
+postReplies.map(
+reply => `
+
+<div class="reply">
+
+<div class="reply-author"
+style="cursor:pointer;"
+onclick="openPublicProfile('${reply.user_id}')">
+
+👤 ${escapeHtml(
+reply.author ||
+"名無しのトラック運転手"
+)}${officialBadge(reply.user_id)} ›
+
+</div>
+
+
+<div class="reply-body">
+
+${formatText(
+reply.body
+)}
+
+</div>
+
+
+<div class="reply-date">
+
+${formatDate(
+reply.created_at
+)}
+
+</div>
+${currentUser &&
+String(reply.user_id) === String(currentUser.id)
+?
+`
+<button
+style="
+margin-top:8px;
+background:#2a1717;
+color:#ff8f8f;
+border:1px solid #633333;
+border-radius:9px;
+padding:8px 12px;
+font-weight:bold;
+"
+onclick="deleteReply('${reply.id}')"
+>
+🗑️ 自分の返信を削除
+</button>
+`
+:
+""
+}
+
+<button
+class="report-button"
+id="reply-report-button-${reply.id}"
+onclick="toggleReplyReport('${reply.id}')"
+>
+${
+  localStorage.getItem("reported_reply_" + reply.id) === "true"
+    ? "🚨 通報済み"
+    : "🚨 返信を通報"
+}
+</button>
+
+
+<div
+class="report-form"
+id="reply-report-${reply.id}"
+>
+
+<select
+id="reply-reason-${reply.id}"
+>
+
+<option value="">
+通報理由を選択
+</option>
+
+<option>
+迷惑投稿・荒らし
+</option>
+
+<option>
+誹謗中傷
+</option>
+
+<option>
+広告・宣伝
+</option>
+
+<option>
+その他
+</option>
+
+</select>
+
+
+<input
+id="reply-reporter-${reply.id}"
+maxlength="30"
+placeholder="名前（任意）"
+>
+
+
+<button
+class="report-submit"
+onclick="reportReply('${reply.id}')"
+>
+通報する
+</button>
+
+</div>
+
+</div>
+
+`
+).join("");
+
+
+return `
+
+<div class="post" id="post-${post.id}">
+
+
+<span class="post-category">
+
+${escapeHtml(
+post.category
+)}
+
+</span>
+
+
+ <div class="post-author"
+style="cursor:pointer;"
+onclick="openPublicProfile('${post.user_id}')">
+
+${renderAvatar(post.user_id)} ${escapeHtml(
+post.author ||
+"名無しのトラック運転手"
+)}${officialBadge(post.user_id)} ›
+
+</div>
+<div style="font-size:13px;color:#555;margin-bottom:8px;">
+
+📍 ${escapeHtml(
+post.prefecture ||
+"都道府県未設定"
+)}
+
+</div>
+
+<h3>
+
+${escapeHtml(
+post.title
+)}
+
+</h3>
+
+
+<p>
+
+${formatText(
+post.body
+)}
+
+</p>
+${post.image_url ? `
+
+<div
+style="
+margin-top:12px;
+"
+>
+
+<img
+src="${escapeHtml(post.image_url)}"
+alt="投稿画像"
+loading="lazy"
+style="
+width:100%;
+max-width:600px;
+max-height:500px;
+object-fit:contain;
+border-radius:12px;
+border:1px solid #36536d;
+display:block;
+"
+>
+
+</div>
+
+` : ""}
+
+<small>
+
+${formatDate(
+post.created_at
+)}
+
+</small>
+<div style="margin-top:10px;">
+
+<button
+class="like-button ${likedPosts.has(String(post.id)) ? "liked" : ""}"
+onclick="likePost('${post.id}')"
+>
+${likedPosts.has(String(post.id)) ? "👍 いいね済み" : "👍 いいね"}
+</button>
+
+<span id="like-count-${post.id}">
+${post.likes || 0}
+</span>
+
+</div>
+
+<button
+class="report-button"
+id="post-report-button-${post.id}"
+onclick="togglePostReport('${post.id}')"
+>
+${
+  localStorage.getItem("reported_post_" + post.id) === "true"
+    ? "🚨 通報済み"
+    : "🚨 この投稿を通報"
+}
+</button>
+
+
+<div
+class="report-form"
+id="post-report-${post.id}"
+>
+
+<select
+id="post-reason-${post.id}"
+>
+
+<option value="">
+通報理由を選択
+</option>
+
+<option>
+迷惑投稿・荒らし
+</option>
+
+<option>
+誹謗中傷
+</option>
+
+<option>
+広告・宣伝
+</option>
+
+<option>
+その他
+</option>
+
+</select>
+
+
+<input
+id="post-reporter-${post.id}"
+maxlength="30"
+placeholder="名前（任意）"
+>
+
+
+<button
+class="report-submit"
+onclick="reportPost('${post.id}')"
+>
+通報する
+</button>
+
+</div>
+
+
+<div class="reply-area">
+
+
+<div class="reply-title">
+
+💬 返信
+${postReplies.length}件
+
+</div>
+
+
+${repliesHtml}
+
+
+<button
+class="reply-button"
+onclick="toggleReplyForm('${post.id}')"
+>
+
+＋ 返信する
+
+</button>
+
+
+<div
+class="reply-form"
+id="reply-form-${post.id}"
+>
+
+
+<input
+id="reply-author-${post.id}"
+type="text"
+maxlength="30"
+placeholder="ニックネーム"
+>
+
+
+<textarea
+id="reply-body-${post.id}"
+maxlength="1000"
+placeholder="返信内容"
+></textarea>
+
+
+<button
+class="reply-submit"
+onclick="addReply('${post.id}')"
+>
+
+返信を投稿
+
+</button>
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+`;
+
+}
+
+).join("");
+
+}
+
+
+/* =========================
+   投稿
+========================= */
+
+/* =========================
+   投稿
+========================= */
+
+window.addPost =
+async function(){
+
+const {
+data:{
+user
+}
+} =
+await supabase.auth.getUser();
+
+
+/* ログイン確認 */
+
+if(!user){
+
+alert(
+"投稿するにはログインしてください🚛"
+);
+
+openAuthModal();
+
+return;
+
+}
+
+
+const author =
+document
+.getElementById("author")
+.value
+.trim();
+
+
+const category =
+document
+.getElementById("category")
+.value;
+
+
+const prefecture =
+document
+.getElementById("prefecture")
+.value;
+
+
+const title =
+document
+.getElementById("title")
+.value
+.trim();
+
+
+const body =
+document
+.getElementById("body")
+.value
+.trim();
+const imageInput =
+document
+.getElementById("post-image");
+
+const imageFile =
+imageInput.files[0] || null;
+if(imageFile){
+
+  if(!imageFile.type.startsWith("image/")){
+
+    alert(
+      "画像ファイルのみアップロードできます"
+    );
+
+    return;
+
+  }
+
+  if(imageFile.size > 5 * 1024 * 1024){
+
+    alert(
+      "画像は5MB以下にしてください"
+    );
+
+    return;
+
+  }
+
+}
+if(!author){
+
+alert(
+"ニックネームを入力してください"
+);
+
+return;
+
+}
+
+
+if(!title || !body){
+
+alert(
+"タイトルと本文を入力してください"
+);
+
+return;
+
+}
+
+
+const button =
+document.querySelector("#modal .submit");
+
+
+button.disabled =
+true;
+
+
+button.textContent =
+"投稿中...";
+
+
+/* =========================
+   画像アップロード
+========================= */
+
+let imageUrl = null;
+
+if(imageFile){
+
+const fileExt =
+imageFile.name
+.split(".")
+.pop()
+.toLowerCase();
+
+
+const fileName =
+user.id +
+"/" +
+Date.now() +
+"." +
+fileExt;
+
+
+const {
+error:uploadError
+} =
+await supabase
+.storage
+.from("post-images")
+.upload(
+fileName,
+imageFile,
+{
+contentType:imageFile.type,
+upsert:false
+}
+);
+
+
+if(uploadError){
+
+console.error(
+"画像アップロードエラー:",
+uploadError
+);
+
+button.disabled =
+false;
+
+button.textContent =
+"投稿する";
+
+
+alert(
+"画像のアップロードに失敗しました。\n" +
+uploadError.message
+);
+
+return;
+
+}
+
+
+/* 公開URL取得 */
+
+const {
+data:publicUrlData
+} =
+supabase
+.storage
+.from("post-images")
+.getPublicUrl(
+fileName
+);
+
+
+imageUrl =
+publicUrlData.publicUrl;
+
+}
+
+
+/* =========================
+   投稿
+========================= */
+
+const {error} =
+await supabase
+
+.from("posts")
+
+.insert({
+
+user_id:user.id,
+
+author:author,
+
+category:category,
+
+prefecture:prefecture,
+
+title:title,
+
+body:body,
+
+image_url:imageUrl
+
+});
+
+
+button.disabled =
+false;
+
+
+button.textContent =
+"投稿する";
+
+
+if(error){
+
+console.error(error);
+
+
+alert(
+"投稿に失敗しました。\n" +
+error.message
+);
+
+return;
+
+}
+
+
+/* 入力クリア */
+
+document
+.getElementById("author")
+.value = "";
+
+
+document
+.getElementById("title")
+.value = "";
+
+
+document
+.getElementById("body")
+.value = "";
+document
+.getElementById("post-image")
+.value = "";
+
+document
+.getElementById("post-image-preview")
+.innerHTML = "";
+
+closeModal();
+
+
+alert(
+"投稿しました！🚛"
+);
+
+
+await loadPosts();
+
+};
+
+
+/* =========================
+   いいね
+   Supabase保存版
+========================= */
+
+/* 同じ投稿の連打を防止 */
+const likesInProgress = new Set();
+
+/* 投稿を作り直さず、いいね表示だけを更新 */
+async function refreshPostLikeDisplay(postId){
+  const { data: post, error } = await supabase
+    .from("posts")
+    .select("likes")
+    .eq("id", postId)
+    .maybeSingle();
+
+  if(error) throw error;
+  if(!post) return;
+
+  const count = document.getElementById(
+    "like-count-" + postId
+  );
+
+  if(count){
+    count.textContent = post.likes ?? 0;
+  }
+
+  const card = document.getElementById(
+    "post-" + postId
+  );
+
+  const button = card?.querySelector(".like-button");
+
+  if(button){
+    const liked = likedPosts.has(String(postId));
+
+    button.classList.toggle("liked", liked);
+    button.textContent = liked
+      ? "👍 いいね済み"
+      : "👍 いいね";
+  }
+}
+
+window.likePost = async function(postId){
+  const key = String(postId);
+
+  if(likesInProgress.has(key)) return;
+  likesInProgress.add(key);
+
+  const button = document
+    .getElementById("post-" + postId)
+    ?.querySelector(".like-button");
+
+  if(button) button.disabled = true;
+
+  try{
+    const {
+      data: { user },
+      error: userError
+    } = await supabase.auth.getUser();
+
+    if(userError) throw userError;
+
+    if(!user){
+      alert("いいねするにはログインしてください🚛");
+      openAuthModal();
+      return;
+    }
+
+    const {
+      data: existingLike,
+      error: checkError
+    } = await supabase
+      .from("post_likes")
+      .select("id")
+      .eq("post_id", postId)
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if(checkError) throw checkError;
+
+    if(existingLike){
+      const { error } = await supabase
+        .from("post_likes")
+        .delete()
+        .eq("id", existingLike.id)
+        .eq("user_id", user.id);
+
+      if(error) throw error;
+
+      likedPosts.delete(key);
+    }else{
+      const { error } = await supabase
+        .from("post_likes")
+        .insert({
+          post_id: postId,
+          user_id: user.id
+        });
+
+      if(error) throw error;
+
+      likedPosts.add(key);
+    }
+
+    /* 現在使っているいいね数の更新処理を維持 */
+    const { error: rpcError } = await supabase.rpc(
+      existingLike
+        ? "decrement_post_likes"
+        : "increment_post_likes",
+      { post_id_input: postId }
+    );
+
+    await refreshPostLikeDisplay(postId);
+
+    if(rpcError){
+      console.error(rpcError);
+      alert(
+        "いいねの変更は保存されましたが、" +
+        "件数の更新に失敗しました。\n" +
+        rpcError.message
+      );
+    }
+  }catch(error){
+    console.error("いいね処理エラー:", error);
+    alert(
+      "いいね処理でエラーが発生しました。\n" +
+      (error?.message || "通信状態を確認してください。")
+    );
+  }finally{
+    likesInProgress.delete(key);
+
+    const currentButton = document
+      .getElementById("post-" + postId)
+      ?.querySelector(".like-button");
+
+    if(currentButton) currentButton.disabled = false;
+  }
+};
+
+
+
+/* =========================
+   返信フォーム
+   ログイン必須＋プロフィール自動反映
+========================= */
+
+window.toggleReplyForm =
+async function(postId){
+
+  /* ログイン確認 */
+
+  const {
+    data:{
+      user
+    }
+  } = await supabase.auth.getUser();
+
+
+  if(!user){
+
+    alert(
+      "返信するにはログインしてください🚛"
+    );
+
+    openAuthModal();
+
+    return;
+
+  }
+
+
+  const form =
+    document.getElementById(
+      "reply-form-" + postId
+    );
+
+
+  /* 閉じる */
+
+  if(form.style.display === "block"){
+
+    form.style.display = "none";
+
+    return;
+
+  }
+
+
+  /* プロフィール取得 */
+
+  const {
+    data:profile,
+    error
+  } = await supabase
+
+    .from("profiles")
+
+    .select("nickname")
+
+    .eq("id",user.id)
+
+    .maybeSingle();
+
+
+  if(error){
+
+    console.error(
+      "プロフィール取得エラー:",
+      error
+    );
+
+  }
+
+
+  /* ニックネーム自動入力 */
+
+  const authorInput =
+    document.getElementById(
+      "reply-author-" + postId
+    );
+
+
+  if(profile && profile.nickname){
+
+    authorInput.value =
+      profile.nickname;
+
+  }
+
+
+  form.style.display =
+    "block";
+
+};
+
+
+/* =========================
+   返信
+========================= */
+
+/* =========================
+   返信
+   ログイン必須＋プロフィール連携
+========================= */
+
+window.addReply =
+async function(postId){
+
+  /* =========================
+     ログイン確認
+  ========================= */
+
+  const {
+    data:{
+      user
+    }
+  } = await supabase.auth.getUser();
+
+
+  if(!user){
+
+    alert(
+      "返信するにはログインしてください🚛"
+    );
+
+    openAuthModal();
+
+    return;
+
+  }
+
+
+  /* =========================
+     プロフィール取得
+  ========================= */
+
+  const {
+    data:profile,
+    error:profileError
+  } = await supabase
+
+    .from("profiles")
+
+    .select("nickname")
+
+    .eq("id",user.id)
+
+    .maybeSingle();
+
+
+  if(profileError){
+
+    console.error(
+      "プロフィール取得エラー:",
+      profileError
+    );
+
+    alert(
+      "プロフィールの取得に失敗しました。\n" +
+      profileError.message
+    );
+
+    return;
+
+  }
+
+
+  /* =========================
+     ニックネーム確認
+  ========================= */
+
+  if(!profile || !profile.nickname){
+
+    alert(
+      "返信する前にプロフィールのニックネームを設定してください👤"
+    );
+
+    openProfileModal();
+
+    return;
+
+  }
+
+
+  /* =========================
+     本文取得
+  ========================= */
+
+  const bodyInput =
+    document.getElementById(
+      "reply-body-" + postId
+    );
+
+
+  const body =
+    bodyInput.value.trim();
+
+
+  if(!body){
+
+    alert(
+      "返信内容を入力してください"
+    );
+
+    return;
+
+  }
+
+
+  /* =========================
+     返信ボタン取得
+  ========================= */
+
+  const form =
+    document.getElementById(
+      "reply-form-" + postId
+    );
+
+
+  const button =
+    form.querySelector(
+      ".reply-submit"
+    );
+
+
+  button.disabled = true;
+
+  button.textContent =
+    "返信中...";
+
+
+  /* =========================
+     返信投稿
+  ========================= */
+
+  /* =========================
+   返信投稿
+========================= */
+
+const {error} =
+await supabase
+.from("replies")
+.insert({
+
+  post_id: postId,
+
+  user_id: user.id,
+
+  author: profile.nickname,
+
+  body: body
+
+});
+
+
+  /* =========================
+     ボタン復帰
+  ========================= */
+
+  button.disabled = false;
+
+  button.textContent =
+    "返信を投稿";
+
+
+  /* =========================
+     エラー
+  ========================= */
+
+  if(error){
+
+    console.error(
+      "返信投稿エラー:",
+      error
+    );
+
+    alert(
+      "返信に失敗しました。\n" +
+      error.message
+    );
+
+    return;
+
+  }
+
+
+  /* =========================
+     入力クリア
+  ========================= */
+
+  bodyInput.value = "";
+
+
+  /* ニックネームもプロフィールから自動なので
+     フォームを閉じる */
+
+  if(form){
+
+    form.style.display =
+      "none";
+
+  }
+
+
+  alert(
+    "返信しました！🚛"
+  );
+
+
+  /* =========================
+     投稿再読み込み
+  ========================= */
+
+  await loadPosts();
+
+};
+/* =========================
+   自分の返信を削除
+========================= */
+
+window.deleteReply =
+async function(replyId){
+
+  /* ログイン確認 */
+  const {
+    data:{
+      user
+    }
+  } = await supabase.auth.getUser();
+
+  if(!user){
+
+    alert(
+      "返信を削除するにはログインしてください"
+    );
+
+    return;
+  }
+
+
+  /* 確認 */
+  const ok =
+    confirm(
+      "この返信を削除しますか？"
+    );
+
+  if(!ok){
+    return;
+  }
+
+
+  /* 削除 */
+  const {error} =
+    await supabase
+      .from("replies")
+      .delete()
+      .eq("id",replyId)
+      .eq("user_id",user.id);
+
+
+  /* エラー */
+  if(error){
+
+    console.error(
+      "返信削除エラー:",
+      error
+    );
+
+    alert(
+      "返信の削除に失敗しました。\n" +
+      error.message
+    );
+
+    return;
+  }
+
+
+  alert(
+    "返信を削除しました！🗑️"
+  );
+
+
+  /* 投稿を再読み込み */
+  await loadPosts();
+
+};
+
+/* =========================
+   投稿通報フォーム
+========================= */
+
+window.togglePostReport =
+function(postId){
+
+const form =
+document.getElementById(
+"post-report-" + postId
+);
+
+
+form.style.display =
+
+form.style.display === "block"
+
+? "none"
+
+: "block";
+
+};
+
+
+/* =========================
+   返信通報フォーム
+========================= */
+
+window.toggleReplyReport =
+function(replyId){
+
+const form =
+document.getElementById(
+"reply-report-" + replyId
+);
+
+
+form.style.display =
+
+form.style.display === "block"
+
+? "none"
+
+: "block";
+
+};
+
+
+/* =========================
+   投稿を通報
+========================= */
+
+window.reportPost =
+async function(postId){
+
+  // 二重送信防止
+  if(
+    localStorage.getItem(
+      "reported_post_" + postId
+    ) === "true"
+  ){
+    alert("この投稿はすでに通報済みです。");
+    return;
+  }
+
+  const reason =
+    document.getElementById(
+      "post-reason-" + postId
+    ).value;
+
+  const reporter =
+    document.getElementById(
+      "post-reporter-" + postId
+    ).value.trim() ||
+    "匿名";
+
+  if(!reason){
+
+    alert(
+      "通報理由を選択してください"
+    );
+
+    return;
+  }
+
+  const button =
+    document.getElementById(
+      "post-report-button-" + postId
+    );
+
+  // 連打防止
+  if(button){
+    button.disabled = true;
+    button.textContent = "送信中...";
+  }
+
+  const {error} =
+    await supabase
+      .from("reports")
+      .insert({
+        post_id: postId,
+        reason: reason,
+        reporter_name: reporter
+      });
+
+  if(error){
+
+    console.error(error);
+
+    if(button){
+      button.disabled = false;
+      button.textContent = "🚨 この投稿を通報";
+    }
+
+    alert(
+      "通報に失敗しました。\n" +
+      error.message
+    );
+
+    return;
+  }
+
+  // 通報済みとして保存
+  localStorage.setItem(
+    "reported_post_" + postId,
+    "true"
+  );
+
+  alert(
+    "通報を受け付けました。"
+  );
+
+  if(button){
+    button.textContent = "🚨 通報済み";
+    button.disabled = true;
+  }
+
+  document.getElementById(
+    "post-report-" + postId
+  ).style.display = "none";
+
+};
+
+
+/* =========================
+   返信を通報
+========================= */
+
+window.reportReply =
+async function(replyId){
+
+  const reasonEl =
+    document.getElementById(
+      "reply-reason-" + replyId
+    );
+
+  const reporterEl =
+    document.getElementById(
+      "reply-reporter-" + replyId
+    );
+
+  if(!reasonEl){
+    alert("通報理由を選択してください");
+    return;
+  }
+
+  const reason =
+    reasonEl.value;
+
+  const reporter =
+    reporterEl?.value.trim() ||
+    "匿名";
+
+
+  /* 通報理由チェック */
+  if(!reason){
+
+    alert(
+      "通報理由を選択してください"
+    );
+
+    return;
+  }
+
+
+  /* =========================
+     二重通報チェック
+  ========================= */
+
+  const { data: existingReport, error: checkError } =
+    await supabase
+      .from("reports")
+      .select("id")
+      .eq("reply_id", replyId)
+      .eq("reporter_name", reporter)
+      .limit(1);
+
+  if(checkError){
+
+    console.error(checkError);
+
+    alert(
+      "通報状態の確認に失敗しました。\n" +
+      checkError.message
+    );
+
+    return;
+  }
+
+
+  if(existingReport && existingReport.length > 0){
+
+    alert(
+      "この返信はすでに通報済みです。"
+    );
+
+    const reportBox =
+      document.getElementById(
+        "reply-report-" + replyId
+      );
+
+    if(reportBox){
+      reportBox.style.display = "none";
+    }
+
+    return;
+  }
+
+
+  /* =========================
+     通報登録
+  ========================= */
+
+  const { error } =
+    await supabase
+      .from("reports")
+      .insert({
+
+        reply_id: replyId,
+
+        reason: reason,
+
+        reporter_name: reporter
+
+      });
+
+
+  if(error){
+
+    console.error(error);
+
+    alert(
+      "通報に失敗しました。\n" +
+      error.message
+    );
+
+    return;
+  }
+
+
+  /* =========================
+     通報成功
+  ========================= */
+
+  alert(
+    "通報を受け付けました。"
+  );
+
+
+  /* 通報フォームを消す */
+
+  const reportBox =
+    document.getElementById(
+      "reply-report-" + replyId
+    );
+
+  if(reportBox){
+    reportBox.style.display = "none";
+  }
+
+
+  /* ボタンを「通報済み」に変更 */
+
+  const reportButton =
+    document.getElementById(
+      "reply-report-button-" + replyId
+    );
+
+  if(reportButton){
+
+    reportButton.textContent =
+      "通報済み";
+
+    reportButton.disabled =
+      true;
+
+    reportButton.style.opacity =
+      "0.5";
+
+    reportButton.style.cursor =
+      "default";
+  }
+
+};
+
+
+/* =========================
+   モーダル
+========================= */
+/* =========================
+   プロフィール自動反映
+========================= */
+
+async function loadProfileToPostForm(){
+
+  const {
+    data:{
+      user
+    }
+  } = await supabase.auth.getUser();
+
+  if(!user){
+    return;
+  }
+
+  const {
+    data:profile,
+    error
+  } = await supabase
+    .from("profiles")
+    .select("nickname,prefecture")
+    .eq("id",user.id)
+    .maybeSingle();
+
+  if(error){
+    console.error("プロフィール取得エラー:", error);
+    return;
+  }
+
+  if(profile){
+
+    const authorInput =
+      document.getElementById("author");
+
+    const prefectureInput =
+      document.getElementById("prefecture");
+
+    if(authorInput && profile.nickname){
+      authorInput.value = profile.nickname;
+    }
+
+    if(prefectureInput && profile.prefecture){
+      prefectureInput.value = profile.prefecture;
+    }
+
+  }
+
+}
+window.openModal =
+async function(){
+
+  const {
+    data:{
+      user
+    }
+  } = await supabase.auth.getUser();
+
+
+  if(!user){
+
+    alert(
+      "投稿するにはログインしてください🚛"
+    );
+
+    openAuthModal();
+
+    return;
+
+  }
+
+
+  /* =========================
+     投稿フォームを完全リセット
+  ========================= */
+
+  const titleInput =
+    document.getElementById("title");
+
+  const bodyInput =
+    document.getElementById("body");
+
+  const imageInput =
+    document.getElementById("post-image");
+
+  const imagePreview =
+    document.getElementById(
+      "post-image-preview"
+    );
+
+
+  if(titleInput){
+
+    titleInput.value = "";
+
+  }
+
+
+  if(bodyInput){
+
+    bodyInput.value = "";
+
+  }
+
+
+  if(imageInput){
+
+    imageInput.value = "";
+
+  }
+
+
+  if(imagePreview){
+
+    imagePreview.innerHTML = "";
+
+  }
+
+
+  /* プロフィール情報を再セット */
+
+  await loadProfileToPostForm();
+
+
+  /* 投稿画面を表示 */
+
+  document
+    .getElementById("modal")
+    .style.display =
+    "block";
+
+};
+
+
+window.closeModal =
+function(){
+
+  /* 投稿モーダルを閉じる */
+
+  document
+    .getElementById("modal")
+    .style.display =
+    "none";
+
+
+  /* 入力内容をリセット */
+
+  document
+    .getElementById("title")
+    .value = "";
+
+  document
+    .getElementById("body")
+    .value = "";
+
+
+  /* 画像をリセット */
+
+  const imageInput =
+    document.getElementById("post-image");
+
+  const imagePreview =
+    document.getElementById(
+      "post-image-preview"
+    );
+
+
+  if(imageInput){
+
+    imageInput.value = "";
+
+  }
+
+
+  if(imagePreview){
+
+    imagePreview.innerHTML = "";
+
+  }
+
+};
+
+
+/* =========================
+   ユーザー認証
+========================= */
+
+window.openAuthModal =
+function(){
+
+document
+.getElementById("auth-modal")
+.style.display = "block";
+
+};
+
+
+window.closeAuthModal =
+function(){
+
+document
+.getElementById("auth-modal")
+.style.display = "none";
+
+};
+
+
+/* =========================
+   ログイン
+========================= */
+
+window.loginUser =
+async function(){
+
+const email =
+document
+.getElementById("auth-email")
+.value
+.trim();
+
+const password =
+document
+.getElementById("auth-password")
+.value;
+
+
+if(!email || !password){
+
+alert("メールアドレスとパスワードを入力してください");
+
+return;
+
+}
+
+
+const button =
+document
+.getElementById("login-button");
+
+
+button.disabled = true;
+
+button.textContent = "ログイン中...";
+
+
+const { error } =
+await supabase.auth.signInWithPassword({
+
+email: email,
+
+password: password
+
+});
+
+
+button.disabled = false;
+
+button.textContent = "ログイン";
+
+
+if(error){
+
+console.error(error);
+
+alert(
+"ログインに失敗しました。\n" +
+error.message
+);
+
+return;
+
+}
+
+
+alert("ログインしました！🚛");
+
+closeAuthModal();
+
+updateAuthArea();
+
+};
+
+
+/* =========================
+   新規登録
+========================= */
+
+window.signupUser =
+async function(){
+
+const email =
+document
+.getElementById("auth-email")
+.value
+.trim();
+
+const password =
+document
+.getElementById("auth-password")
+.value;
+
+
+if(!email || !password){
+
+alert(
+"メールアドレスとパスワードを入力してください"
+);
+
+return;
+
+}
+
+
+if(password.length < 6){
+
+alert(
+"パスワードは6文字以上にしてください"
+);
+
+return;
+
+}
+
+
+const button =
+document
+.getElementById("signup-button");
+
+
+button.disabled = true;
+
+button.textContent = "登録中...";
+
+
+const { data, error } =
+await supabase.auth.signUp({
+
+email: email,
+
+password: password
+
+});
+
+
+button.disabled = false;
+
+button.textContent = "新規登録はこちら";
+
+
+if(error){
+
+console.error(error);
+
+alert(
+"登録に失敗しました。\n" +
+error.message
+);
+
+return;
+
+}
+
+
+if(data.session){
+
+alert(
+"新規登録が完了しました！🚛"
+);
+
+closeAuthModal();
+
+}else{
+
+alert(
+"登録しました！\n" +
+"確認メールが必要な設定の場合は、メールを確認してください。"
+);
+
+}
+
+};
+
+
+/* =========================
+   ログアウト
+========================= */
+
+window.logoutUser =
+async function(){
+
+const { error } =
+await supabase.auth.signOut();
+
+
+if(error){
+
+console.error(error);
+
+alert(
+"ログアウトに失敗しました。\n" +
+error.message
+);
+
+return;
+
+}
+
+
+alert("ログアウトしました");
+
+updateAuthArea();
+
+};
+
+
+/* =========================
+   ログイン状態表示
+========================= */
+
+async function updateAuthArea(){
+
+const area =
+document.getElementById("auth-area");
+
+
+if(!area){
+
+return;
+
+}
+
+
+const {
+data:{
+user
+}
+} =
+await supabase.auth.getUser();
+
+
+if(user){
+
+area.innerHTML = `
+
+<div style="
+font-size:13px;
+margin-bottom:8px;
+color:#dce6f1;
+">
+
+👤 ${escapeHtml(user.email)}
+
+</div>
+<button
+onclick="openMyPage()"
+style="
+background:linear-gradient(135deg,#152b40,#f8bd38);
+color:white;
+border:none;
+border-radius:10px;
+padding:10px 16px;
+font-weight:bold;
+margin-right:6px;
+"
+>
+📋 マイページ
+</button>
+<button
+onclick="openProfileModal()"
+style="
+background:linear-gradient(135deg,#36536d,#f8bd38);
+color:white;
+border:none;
+border-radius:10px;
+padding:10px 16px;
+font-weight:bold;
+margin-right:6px;
+"
+>
+👤 プロフィール
+</button>
+
+<button
+onclick="logoutUser()"
+style="
+background:#152b40;
+color:#dce6f1;
+border:1px solid #36536d;
+border-radius:10px;
+padding:10px 16px;
+font-weight:bold;
+"
+>
+ログアウト
+</button>
+
+`;
+
+
+}else{
+
+area.innerHTML = `
+
+<button
+onclick="openAuthModal()"
+style="
+background:linear-gradient(135deg,#36536d,#f8bd38);
+color:white;
+border:none;
+border-radius:10px;
+padding:11px 18px;
+font-weight:bold;
+font-size:14px;
+"
+>
+ログイン / 登録
+</button>
+
+`;
+
+}
+
+}
+
+
+/* =========================
+   認証状態の監視
+========================= */
+
+supabase.auth.onAuthStateChange(
+
+(event, session) => {
+
+  if(event === "SIGNED_OUT" || (event === "SIGNED_IN" && currentUser?.id !== session?.user?.id)){
+    ++boardRequest;
+    ++myPageRequest;
+    currentUser = session?.user || null;
+    document.getElementById("posts").replaceChildren();
+    document.getElementById("mypage-content").replaceChildren();
+    document.getElementById("mypage-modal").style.display = "none";
+    document.getElementById("public-profile")?.close();
+  }
+  setTimeout(updateAuthArea,0);
+
+  if (
+    event === "SIGNED_IN" ||
+    event === "SIGNED_OUT" ||
+    event === "USER_UPDATED"
+  ) {
+    setTimeout(() => {
+      loadPosts();
+    }, 0);
+  }
+
+}
+
+);
+
+
+/* =========================
+   開始
+========================= */
+
+loadPosts();
+/* =========================
+   掲示板リアルタイム更新
+========================= */
+
+let boardRealtimeChannel = null;
+
+function setupBoardRealtime(){
+
+  if(boardRealtimeChannel){
+
+    supabase.removeChannel(
+      boardRealtimeChannel
+    );
+
+  }
+
+
+  boardRealtimeChannel =
+    supabase
+      .channel("board-realtime")
+
+
+            /* 投稿の変更を監視 */
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "posts"
+        },
+        async function(payload){
+          try{
+            const post = payload.new;
+
+            if(payload.eventType === "UPDATE" && post?.id){
+              const key = String(post.id);
+              const previous =
+                loadPosts.postSnapshot?.get(key);
+
+              /* いいね数・更新日時以外に変更があるか確認 */
+              const onlyLikeChange = previous &&
+                [...new Set([
+                  ...Object.keys(previous),
+                  ...Object.keys(post)
+                ])].every(field => {
+                  if(
+                    field === "likes" ||
+                    field === "updated_at"
+                  ){
+                    return true;
+                  }
+
+                  return JSON.stringify(previous[field]) ===
+                    JSON.stringify(post[field]);
+                });
+
+              if(onlyLikeChange){
+                loadPosts.postSnapshot.set(
+                  key,
+                  { ...post }
+                );
+
+                /* 一覧を作り直さず、数字だけ更新 */
+                const count = document.getElementById(
+                  "like-count-" + post.id
+                );
+
+                if(count){
+                  count.textContent = post.likes ?? 0;
+                }
+
+                return;
+              }
+            }
+
+            /* 投稿の追加・削除・本文変更などは再取得 */
+            await loadPosts();
+
+          }catch(error){
+            console.error(
+              "投稿のリアルタイム更新エラー:",
+              error
+            );
+          }
+        }
+      )
+
+
+      /* 返信の変更を監視 */
+
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "replies"
+        },
+        async function(){
+
+          console.log(
+            "📡 返信が更新されました"
+          );
+
+          await loadPosts();
+
+        }
+      )
+
+
+      .subscribe(
+        function(status){
+
+          console.log(
+            "📡 Realtime:",
+            status
+          );
+
+        }
+      );
+
+}
+
+
+/* Realtime開始 */
+
+setupBoardRealtime();
+/* =========================
+   下に引っ張って更新
+========================= */
+
+let pullStartY = 0;
+let pullDistance = 0;
+let isPulling = false;
+let isRefreshing = false;
+
+const pullThreshold = 80;
+
+
+/* タッチ開始 */
+
+document.addEventListener(
+  "touchstart",
+  function(e){
+
+    if(
+      window.scrollY <= 0 &&
+      !isRefreshing
+    ){
+
+      pullStartY =
+        e.touches[0].clientY;
+
+      pullDistance = 0;
+
+      isPulling = true;
+
+    }
+
+  },
+  { passive:true }
+);
+
+
+/* 引っ張っている途中 */
+
+document.addEventListener(
+  "touchmove",
+  function(e){
+
+    if(
+      !isPulling ||
+      isRefreshing
+    ){
+      return;
+    }
+
+    const currentY =
+      e.touches[0].clientY;
+
+    pullDistance =
+      currentY - pullStartY;
+
+
+    if(pullDistance <= 0){
+      return;
+    }
+
+
+    const status =
+      document.getElementById(
+        "status"
+      );
+
+
+    if(!status){
+      return;
+    }
+
+
+    if(
+      pullDistance >= pullThreshold
+    ){
+
+      status.textContent =
+        "↓ 離して更新";
+
+    }
+    else{
+
+      status.textContent =
+        "↓ 引っ張って更新";
+
+    }
+
+  },
+  { passive:true }
+);
+
+
+/* 指を離した */
+
+document.addEventListener(
+  "touchend",
+  async function(){
+
+    if(!isPulling){
+      return;
+    }
+
+    isPulling = false;
+
+
+    if(
+      pullDistance >= pullThreshold &&
+      !isRefreshing
+    ){
+
+      isRefreshing = true;
+
+
+      const status =
+        document.getElementById(
+          "status"
+        );
+
+
+      if(status){
+
+        status.textContent =
+          "🔄 更新中...";
+
+      }
+
+
+      await loadPosts();
+
+
+      if(status){
+
+        status.textContent =
+          "✓ 更新完了";
+
+      }
+
+
+      setTimeout(
+        function(){
+
+          if(status){
+
+            status.textContent =
+              "";
+
+          }
+
+        },
+        1000
+      );
+
+      isRefreshing = false;
+
+    }
+
+
+    pullStartY = 0;
+    pullDistance = 0;
+
+  }
+);
+/* =========================
+   プロフィール
+========================= */
+
+window.openProfileModal =
+async function(){
+
+const {
+data:{
+user
+}
+} =
+await supabase.auth.getUser();
+
+if(!user){
+
+alert("プロフィールを利用するにはログインしてください");
+
+return;
+
+}
+
+
+/* 現在のプロフィールを取得 */
+
+const {
+data:profile,
+error
+} =
+await supabase
+
+.from("profiles")
+
+.select("*")
+
+.eq("id",user.id)
+
+.maybeSingle();
+
+
+if(error){
+
+console.error(error);
+
+alert(
+"プロフィールの読み込みに失敗しました。\n" +
+error.message
+);
+
+return;
+
+}
+
+
+/* 既存データを表示 */
+
+if(profile){
+
+document
+.getElementById("profile-nickname")
+.value =
+profile.nickname || "";
+
+document
+.getElementById("profile-prefecture")
+.value =
+profile.prefecture || "";
+
+document
+.getElementById("profile-truck-type")
+.value =
+profile.truck_type || "";
+
+document
+.getElementById("profile-bio")
+.value =
+profile.bio || "";
+
+/* 保存済みプロフィール画像を表示 */
+const avatarPreview =
+  document.getElementById("profile-avatar-preview");
+
+if (avatarPreview) {
+  avatarPreview.replaceChildren();
+
+  const avatarUrl = profile?.avatar_url;
+
+  if (avatarUrl) {
+    try {
+      const url = new URL(avatarUrl, window.location.href);
+
+      if (url.protocol !== "https:") {
+        throw new Error("安全でない画像URL");
+      }
+
+      const img = document.createElement("img");
+      img.src = url.href;
+      img.alt = "プロフィール画像";
+      img.style.cssText = "width:110px;height:110px;object-fit:cover;border-radius:50%;border:2px solid #f8bd38;display:block;margin:0 auto;";
+      avatarPreview.appendChild(img);
+    } catch (error) {
+      avatarPreview.textContent = "👤";
+    }
+  } else {
+    avatarPreview.textContent = "👤";
+  }
+}
+
+}else{
+
+document
+.getElementById("profile-nickname")
+.value = "";
+
+document
+.getElementById("profile-prefecture")
+.value = "";
+
+document
+.getElementById("profile-truck-type")
+.value = "";
+
+document
+.getElementById("profile-bio")
+.value = "";
+
+}
+
+
+document
+.getElementById("profile-modal")
+.style.display =
+"block";
+
+};
+
+
+/* =========================
+   プロフィール保存
+========================= */
+
+window.saveProfile =
+async function(){
+
+const {
+data:{
+user
+}
+} =
+await supabase.auth.getUser();
+
+
+if(!user){
+
+alert("ログインしてください");
+
+return;
+
+}
+/* =========================
+   変更前のプロフィール画像を取得
+========================= */
+
+let previousAvatarUrl = null;
+
+const {
+  data: existingProfile,
+  error: existingProfileError
+} = await supabase
+  .from("profiles")
+  .select("avatar_url")
+  .eq("id", user.id)
+  .maybeSingle();
+
+if (existingProfileError) {
+  console.warn(
+    "変更前のプロフィール画像を取得できませんでした:",
+    existingProfileError
+  );
+} else {
+  previousAvatarUrl =
+    existingProfile?.avatar_url || null;
+}
+
+const nickname =
+document
+.getElementById("profile-nickname")
+.value
+.trim();
+
+
+const prefecture =
+document
+.getElementById("profile-prefecture")
+.value;
+
+
+const truckType =
+document
+.getElementById("profile-truck-type")
+.value;
+
+
+const bio =
+document
+.getElementById("profile-bio")
+.value
+.trim();
+const avatarInput =
+document.getElementById("profile-avatar");
+
+const avatarFile =
+avatarInput?.files?.[0] || null;
+
+if(!nickname){
+
+alert(
+"ニックネームを入力してください"
+);
+
+return;
+
+}
+
+
+const button =
+document.querySelector(
+"#profile-modal .submit"
+);
+
+button.disabled = true;
+
+button.textContent = "保存中...";
+
+try {
+
+/* =========================
+   プロフィール画像アップロード
+========================= */
+
+let avatarUrl = null;
+
+if(avatarFile){
+
+  if(!avatarFile.type.startsWith("image/")){
+
+    alert("プロフィール画像は画像ファイルを選択してください");
+
+    button.disabled = false;
+    button.textContent = "プロフィールを保存";
+
+    return;
+
+  }
+
+  if(avatarFile.size > 5 * 1024 * 1024){
+
+    alert("プロフィール画像は5MB以下にしてください");
+
+    button.disabled = false;
+    button.textContent = "プロフィールを保存";
+
+    return;
+
+  }
+
+  const extension =
+    (avatarFile.name.split(".").pop() || "jpg")
+    .toLowerCase();
+
+  const filePath =
+    user.id +
+    "/avatar-" +
+    Date.now() +
+    "." +
+    extension;
+const {
+  data: {
+    session
+  },
+  error: sessionError
+} = await supabase.auth.getSession();
+console.log("プロフィール画像アップロード確認", {
+  userId: user?.id,
+  sessionUserId: session?.user?.id,
+  hasSession: !!session
+});
+if(sessionError || !session){
+
+  alert(
+    "ログインセッションを確認できませんでした。\nもう一度ログインしてください。"
+  );
+
+  button.disabled = false;
+  button.textContent = "プロフィールを保存";
+
+  return;
+
+}
+
+
+  const {
+    error:uploadError
+  } =
+  await supabase.storage
+    .from("avatars")
+    .upload(
+      filePath,
+      avatarFile,
+      {
+        cacheControl:"3600",
+        upsert:true,
+        contentType:avatarFile.type
+      }
+    );
+
+  if(uploadError){
+
+    console.error(
+      "プロフィール画像アップロードエラー:",
+      uploadError
+    );
+
+    alert(
+      "プロフィール画像のアップロードに失敗しました。\n" +
+      uploadError.message
+    );
+
+    button.disabled = false;
+    button.textContent = "プロフィールを保存";
+
+    return;
+
+  }
+
+  const {
+    data:publicUrlData
+  } =
+  supabase.storage
+    .from("avatars")
+    .getPublicUrl(filePath);
+
+  avatarUrl =
+    publicUrlData?.publicUrl || null;
+
+}
+
+const profileData = {
+
+  id:user.id,
+
+  nickname:nickname,
+
+  prefecture:prefecture || null,
+
+  truck_type:truckType || null,
+
+  bio:bio || null,
+
+  updated_at:new Date().toISOString()
+
+};
+
+if(avatarUrl){
+
+  profileData.avatar_url =
+    avatarUrl;
+
+}
+
+const {error} =
+await supabase
+
+.from("profiles")
+
+.upsert(profileData);
+
+
+button.disabled = false;
+
+button.textContent =
+"プロフィールを保存";
+
+
+if(error){
+
+console.error(error);
+
+alert(
+"プロフィールの保存に失敗しました。\n" +
+error.message
+);
+
+return;
+
+}
+
+/* =========================
+   古いプロフィール画像を整理
+========================= */
+
+if (
+  avatarFile &&
+  avatarUrl &&
+  previousAvatarUrl &&
+  previousAvatarUrl !== avatarUrl
+) {
+  try {
+    const oldUrl = new URL(previousAvatarUrl);
+
+    const storageMarker =
+      "/storage/v1/object/public/avatars/";
+
+    const markerIndex =
+      oldUrl.pathname.indexOf(storageMarker);
+
+    if (markerIndex !== -1) {
+      const oldPath = decodeURIComponent(
+        oldUrl.pathname.slice(
+          markerIndex + storageMarker.length
+        )
+      );
+
+      // 自分のフォルダ内の画像だけを対象にする
+      if (
+        oldPath.startsWith(user.id + "/") &&
+        !oldPath.includes("..")
+      ) {
+        const { data: deletedFiles, error: deleteError } =
+  await supabase.storage
+    .from("avatars")
+    .remove([oldPath]);
+
+console.log("古い画像の削除確認", {
+  oldPath,
+  deletedFiles,
+  deleteError
+});
+
+if (deleteError) {
+  console.warn("古いプロフィール画像の削除に失敗しました:", deleteError);
+}
+      }
+    }
+  } catch (cleanupError) {
+    console.warn(
+      "古いプロフィール画像の整理中にエラーが発生しました:",
+      cleanupError
+    );
+  }
+}
+alert(
+"プロフィールを保存しました！🚛"
+);
+
+
+closeProfileModal();
+
+updateAuthArea();
+
+} catch (error) {
+
+  console.error(
+    "プロフィール保存中の予期しないエラー:",
+    error
+  );
+
+  alert(
+    "プロフィールの保存中にエラーが発生しました。\n" +
+    (error?.message || "通信状態を確認して、もう一度お試しください。")
+  );
+
+} finally {
+
+  button.disabled = false;
+  button.textContent = "プロフィールを保存";
+
+}
+};
+
+/* =========================
+   プロフィール画像プレビュー
+========================= */
+
+window.previewProfileAvatar =
+function(event){
+
+  const file =
+    event.target.files[0];
+
+  const preview =
+    document.getElementById(
+      "profile-avatar-preview"
+    );
+
+  if(!file || !preview){
+
+    return;
+
+  }
+
+  if(!file.type.startsWith("image/")){
+
+    alert(
+      "画像ファイルを選択してください"
+    );
+
+    event.target.value = "";
+
+    return;
+
+  }
+
+  if(file.size > 5 * 1024 * 1024){
+
+    alert(
+      "プロフィール画像は5MB以下にしてください"
+    );
+
+    event.target.value = "";
+
+    return;
+
+  }
+
+  const reader =
+    new FileReader();
+
+  reader.onload =
+  function(e){
+
+    preview.innerHTML = `
+
+      <img
+        src="${e.target.result}"
+        alt="プロフィール画像"
+        style="
+          width:110px;
+          height:110px;
+          object-fit:cover;
+          border-radius:50%;
+          border:2px solid #f8bd38;
+          display:block;
+          margin:0 auto;
+        "
+      >
+
+    `;
+
+  };
+
+  reader.readAsDataURL(file);
+
+};
+/* =========================
+   プロフィールを閉じる
+========================= */
+
+window.closeProfileModal =
+function(){
+
+  document
+    .getElementById("profile-modal")
+    .style.display = "none";
+
+  const avatarInput =
+    document.getElementById("profile-avatar");
+
+  const preview =
+    document.getElementById("profile-avatar-preview");
+
+  if(avatarInput){
+    avatarInput.value = "";
+  }
+
+  if(preview){
+    preview.innerHTML = `
+      <div style="
+        width:110px;
+        height:110px;
+        margin:0 auto;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        border-radius:50%;
+        background:#0b1929;
+        border:1px solid #36536d;
+        color:#9aafc4;
+        font-size:42px;
+      ">
+        👤
+      </div>
+    `;
+  }
+
+};
+/* =========================
+   マイページ
+========================= */
+
+window.openMyPage =
+async function(showBlockedUsers = false){
+  const request = ++myPageRequest;
+
+  /* =========================
+     ログイン確認
+  ========================= */
+
+  const {
+    data:{
+      user
+    }
+  } =
+  await supabase.auth.getUser();
+
+  if(request !== myPageRequest) return;
+
+  if(!user){
+
+    alert(
+      "マイページを利用するにはログインしてください"
+    );
+
+    openAuthModal();
+
+    return;
+
+  }
+
+
+  /* =========================
+     モーダル表示
+  ========================= */
+
+  const modal =
+    document.getElementById(
+      "mypage-modal"
+    );
+
+  const content =
+    document.getElementById(
+      "mypage-content"
+    );
+
+
+  modal.style.display =
+    "block";
+
+
+  content.innerHTML =
+    "読み込み中...";
+
+  let myBlockedIds;
+  try{
+    myBlockedIds = await loadBlockIds(user.id);
+  }catch(error){
+    if(request !== myPageRequest) return;
+    console.error("ブロック設定取得エラー:",error);
+    content.textContent = "ブロック設定を読み込めませんでした。";
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "close";
+    close.textContent = "閉じる";
+    close.onclick = () => { modal.style.display = "none"; };
+    content.append(close);
+    return;
+  }
+  if(request !== myPageRequest) return;
+
+  /* =========================
+     プロフィール取得
+  ========================= */
+
+  const {
+    data:profile,
+    error:profileError
+  } =
+  await supabase
+
+    .from("profiles")
+
+    .select("*")
+
+    .eq("id",user.id)
+
+    .maybeSingle();
+
+
+  if(profileError){
+
+    console.error(
+      "プロフィール取得エラー:",
+      profileError
+    );
+
+  }
+
+
+  /* =========================
+     自分の投稿取得
+  ========================= */
+
+  const {
+    data:myPosts,
+    error:postsError
+  } =
+  await supabase
+
+    .from("posts")
+
+    .select("*")
+
+    .eq("user_id",user.id)
+
+    .order(
+      "created_at",
+      {
+        ascending:false
+      }
+    );
+
+
+  if(postsError){
+
+    console.error(
+      "投稿取得エラー:",
+      postsError
+    );
+
+  }
+
+
+  /* =========================
+     自分の返信取得
+  ========================= */
+
+  const {
+    data:myReplies,
+    error:repliesError
+  } =
+  await supabase
+
+    .from("replies")
+
+    .select("*")
+
+    .eq("user_id",user.id)
+
+    .order(
+      "created_at",
+      {
+        ascending:false
+      }
+    );
+
+
+  if(repliesError){
+
+    console.error(
+      "返信取得エラー:",
+      repliesError
+    );
+
+  }
+
+/* =========================
+   いいねした投稿取得
+========================= */
+
+const {
+  data:likedRows,
+  error:likedRowsError
+} = await supabase
+
+  .from("post_likes")
+
+  .select("post_id")
+
+  .eq("user_id",user.id);
+
+
+if(likedRowsError){
+
+  console.error(
+    "いいね履歴取得エラー:",
+    likedRowsError
+  );
+
+}
+
+
+const likedPostIds =
+  (likedRows || [])
+    .map(item => item.post_id);
+/* =========================
+   通知取得
+========================= */
+
+const {
+  data:notifications,
+  error:notificationsError
+} = await skipBlockedSenders(supabase
+  .from("notifications")
+  .select("*")
+  .eq("user_id",user.id),myBlockedIds)
+  .order("created_at",{ascending:false})
+  .limit(30);
+
+if(notificationsError){
+
+  console.error(
+    "通知取得エラー:",
+    notificationsError
+  );
+
+  content.textContent =
+    "通知の読み込みに失敗しました。";
+
+  alert(
+    "通知の読み込みエラー\n" +
+    "コード: " + (notificationsError.code || "なし") +
+    "\n内容: " + notificationsError.message
+  );
+
+  return;
+
+}
+
+
+
+
+/* =========================
+   通知一覧
+========================= */
+
+let notificationsHtml = "";
+
+const unreadNotificationCount =
+  (notifications || []).filter(
+    notification => !notification.is_read
+  ).length;
+
+if(!notifications || notifications.length === 0){
+
+  notificationsHtml = `
+    <div style="
+      padding:15px;
+      color:#9aafc4;
+      text-align:center;
+    ">
+      🔔 通知はありません。
+    </div>
+  `;
+
+}else{
+
+  notificationsHtml =
+    notifications.map(notification => `
+
+      
+      <div
+        onclick="openNotificationPost('${notification.post_id || ""}','${notification.id}')"
+        style="
+          background:${notification.is_read ? "#0b1929" : "#152b40"};
+          border:1px solid #152b40;
+          border-radius:12px;
+          padding:14px;
+          margin-top:10px;
+          cursor:pointer;
+        ">
+
+${!notification.is_read ? `
+  <div style="
+    color:#f8bd38;
+    font-size:11px;
+    font-weight:bold;
+    margin-bottom:5px;
+  ">
+    ● 未読
+  </div>
+` : ""}
+        <div style="
+          color:#dce6f1;
+          font-size:14px;
+          font-weight:bold;
+        ">
+          ${escapeHtml(
+            notification.message ||
+            "通知があります"
+          )}
+        </div>
+
+        <div style="
+          color:#9aafc4;
+          font-size:11px;
+          margin-top:7px;
+        ">
+          ${formatDate(
+            notification.created_at
+          )}
+        </div>
+
+      </div>
+
+    `).join("");
+
+}
+
+let likedPosts = [];
+
+
+if(likedPostIds.length > 0){
+
+  const {
+    data:likedPostData,
+    error:likedPostError
+  } = await supabase
+
+    .from("posts")
+
+    .select("*")
+
+    .in("id",likedPostIds);
+
+
+  if(likedPostError){
+
+    console.error(
+      "いいねした投稿取得エラー:",
+      likedPostError
+    );
+
+  }else{
+
+    likedPosts =
+      filterBlockedAuthors(likedPostData,myBlockedIds);
+
+  }
+
+}
+
+
+/* =========================
+   いいねした投稿一覧
+========================= */
+
+let likedPostsHtml = "";
+
+
+if(likedPosts.length === 0){
+
+  likedPostsHtml = `
+    <div style="
+      padding:15px;
+      color:#9aafc4;
+      text-align:center;
+    ">
+      まだいいねした投稿はありません。
+    </div>
+  `;
+
+}else{
+
+  likedPostsHtml =
+    likedPosts.map(post => `
+
+      <div style="
+        background:#0b1929;
+        border:1px solid #152b40;
+        border-radius:12px;
+        padding:14px;
+        margin-top:10px;
+      ">
+
+        <div style="
+          color:#f8bd38;
+          font-size:12px;
+          font-weight:bold;
+        ">
+          ${escapeHtml(post.category || "")}
+        </div>
+
+        <div style="
+          color:white;
+          font-size:16px;
+          font-weight:bold;
+          margin-top:5px;
+        ">
+          ${escapeHtml(post.title || "")}
+        </div>
+
+        <div style="
+          color:#dce6f1;
+          font-size:13px;
+          margin-top:6px;
+          line-height:1.5;
+        ">
+          ${formatText(post.body || "")}
+        </div>
+
+        <div style="
+          color:#9aafc4;
+          font-size:11px;
+          margin-top:8px;
+        ">
+          👤 ${escapeHtml(post.author || "匿名")}<br>
+          ${formatDate(post.created_at)}
+        </div>
+
+      </div>
+
+    `).join("");
+
+}
+  const posts =
+    myPosts || [];
+
+
+  const replies =
+    myReplies || [];
+/* =========================
+   自分の返信一覧
+========================= */
+
+let repliesHtml = "";
+
+if(replies.length === 0){
+
+  repliesHtml = `
+    <div style="
+      padding:15px;
+      color:#9aafc4;
+      text-align:center;
+    ">
+      まだ返信していません。
+    </div>
+  `;
+
+}else{
+
+  repliesHtml =
+    replies.map(reply => `
+
+      <div style="
+        background:#0b1929;
+        border:1px solid #152b40;
+        border-radius:12px;
+        padding:14px;
+        margin-top:10px;
+      ">
+
+        <div style="
+          color:#dce6f1;
+          font-size:14px;
+          line-height:1.6;
+        ">
+          ${formatText(reply.body || "")}
+        </div>
+
+        <div style="
+          color:#9aafc4;
+          font-size:11px;
+          margin-top:8px;
+        ">
+          ${formatDate(reply.created_at)}
+        </div>
+
+      </div>
+
+    `).join("");
+
+}
+/* =========================
+   通知表示
+========================= */
+
+const notificationSection = `
+  <div style="
+    margin-top:18px;
+  ">
+
+    <h3 style="
+      color:#ffffff;
+      margin:0 0 8px;
+      font-size:18px;
+    ">
+      🔔 通知 ${unreadNotificationCount > 0 ? `(${unreadNotificationCount})` : ""}
+    </h3>
+
+    ${notificationsHtml}
+
+  </div>
+`;
+  /* =========================
+     プロフィール表示
+  ========================= */
+
+  const nickname =
+    profile?.nickname ||
+    "未設定";
+
+
+  const prefecture =
+    profile?.prefecture ||
+    "未設定";
+
+
+  const truckType =
+    profile?.truck_type ||
+    "未設定";
+
+
+  const bio =
+    profile?.bio ||
+    "自己紹介はまだありません";
+
+
+  /* =========================
+     投稿一覧
+  ========================= */
+
+  let postsHtml = "";
+
+
+  if(posts.length === 0){
+
+    postsHtml =
+      `
+      <div style="
+        padding:15px;
+        color:#9aafc4;
+        text-align:center;
+      ">
+        まだ投稿していません。
+      </div>
+      `;
+
+  }else{
+
+    postsHtml =
+      posts.map(post => `
+
+        <div style="
+          background:#0b1929;
+          border:1px solid #152b40;
+          border-radius:12px;
+          padding:14px;
+          margin-top:10px;
+        ">
+
+          <div style="
+            color:#f8bd38;
+            font-size:12px;
+            font-weight:bold;
+          ">
+            ${escapeHtml(post.category || "")}
+          </div>
+
+          <div style="
+            color:white;
+            font-size:16px;
+            font-weight:bold;
+            margin-top:5px;
+          ">
+            ${escapeHtml(post.title || "")}
+          </div>
+
+          <div style="
+            color:#dce6f1;
+            font-size:13px;
+            margin-top:6px;
+            line-height:1.5;
+          ">
+            ${formatText(post.body || "")}
+          </div>
+
+          
+          ${post.image_url ? `
+            <div style="margin-top:12px;">
+              <img
+                src="${escapeHtml(post.image_url)}"
+                alt="投稿画像"
+                loading="lazy"
+                style="
+                  width:100%;
+                  max-height:350px;
+                  object-fit:contain;
+                  border-radius:10px;
+                  display:block;
+                "
+              >
+            </div>
+          ` : ""}
+
+          <div style="
+            color:#9aafc4;
+            font-size:11px;
+            margin-top:8px;
+          ">
+            ${formatDate(post.created_at)}
+          </div>
+
+
+
+<button
+  onclick="editMyPost('${post.id}')"
+  style="
+    margin-top:10px;
+    width:100%;
+    padding:9px;
+    border-radius:8px;
+    border:1px solid #f8bd38;
+    background:#0b1929;
+    color:#dce6f1;
+    font-weight:bold;
+    cursor:pointer;
+  "
+>
+  ✏️ この投稿を編集
+</button><button
+  onclick="deleteMyPost('${post.id}')"
+  style="
+    margin-top:10px;
+    width:100%;
+    padding:9px;
+    border-radius:8px;
+    border:1px solid #7f1d1d;
+    background:#1f0b0b;
+    color:#fca5a5;
+    font-weight:bold;
+    cursor:pointer;
+  "
+>
+  🗑️ この投稿を削除
+</button>
+        </div>
+
+      `).join("");
+
+  }
+
+
+  /* =========================
+     マイページ表示
+  ========================= */
+
+  if(request !== myPageRequest) return;
+  content.innerHTML = `
+
+    <div style="
+      background:linear-gradient(
+        145deg,
+        #0b1929,
+        #0b1929
+      );
+      border:1px solid #36536d;
+      border-radius:16px;
+      padding:16px;
+      margin-bottom:15px;
+    ">
+
+      
+      ${
+        profile?.avatar_url
+          ? `<img src="${escapeHtml(profile.avatar_url)}" alt="プロフィール画像" style="width:88px;height:88px;border-radius:50%;object-fit:cover;border:2px solid #f8bd38;display:block;margin:0 auto 12px;">`
+          : `<div style="width:88px;height:88px;border-radius:50%;border:2px solid #f8bd38;background:#0b1929;color:#dce6f1;display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 12px;">👤</div>`
+      }
+
+      <div style="
+        font-size:20px;
+        font-weight:900;
+        color:white;
+        text-align:center;
+        margin-bottom:12px;
+      ">
+        ${escapeHtml(nickname)}
+      </div>
+  
+<button
+  onclick="openProfileModal()"
+  style="
+    width:100%;
+    margin-top:10px;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid #f8bd38;
+    background:#0b1929;
+    color:#dce6f1;
+    font-weight:bold;
+    cursor:pointer;
+  "
+>
+  ✏️ プロフィールを編集
+</button>
+      <div style="
+        color:#dce6f1;
+        line-height:1.8;
+        font-size:14px;
+      ">
+        📍 ${escapeHtml(prefecture)}<br>
+        🚛 ${escapeHtml(truckType)}
+      </div>
+
+      <div style="
+        margin-top:12px;
+        padding-top:12px;
+        border-top:1px solid #152b40;
+        color:#dce6f1;
+        line-height:1.6;
+        font-size:14px;
+      ">
+        ${formatText(bio)}
+      </div>
+
+    </div>
+
+
+    <div style="
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-bottom:18px;
+    ">
+
+      <div style="
+        background:#0b1929;
+        border:1px solid #152b40;
+        border-radius:12px;
+        padding:14px;
+        text-align:center;
+      ">
+
+        <div style="
+          color:#f8bd38;
+          font-size:24px;
+          font-weight:900;
+        ">
+          ${posts.length}
+        </div>
+
+        <div style="
+          color:#9aafc4;
+          font-size:12px;
+        ">
+          📝 投稿
+        </div>
+
+      </div>
+
+
+      <div style="
+        background:#0b1929;
+        border:1px solid #152b40;
+        border-radius:12px;
+        padding:14px;
+        text-align:center;
+      ">
+
+        <div style="
+          color:#f8bd38;
+          font-size:24px;
+          font-weight:900;
+        ">
+          ${replies.length}
+        </div>
+
+        <div style="
+          color:#9aafc4;
+          font-size:12px;
+        ">
+          💬 返信
+        </div>
+
+      </div>
+
+    </div>
+
+<details class="block-settings" id="block-settings" ${showBlockedUsers === true ? "open" : ""}>
+  <summary>ブロックしたユーザー (${myBlockedIds.size})</summary>
+  <div data-block-list>${myBlockedIds.size ? "読み込み中..." : "ブロック中のユーザーはいません。"}</div>
+</details>
+${notificationSection}
+    <!-- =========================
+     いいねした投稿
+========================= -->
+
+<div style="
+  color:white;
+  font-size:17px;
+  font-weight:900;
+  margin-top:20px;
+  margin-bottom:8px;
+">
+  ❤️ いいねした投稿
+</div>
+
+${likedPostsHtml}
+
+
+<!-- =========================
+     自分の投稿
+========================= -->
+
+<div style="
+  color:white;
+  font-size:17px;
+  font-weight:900;
+  margin-top:20px;
+  margin-bottom:8px;
+">
+  📝 自分の投稿
+</div>
+
+${postsHtml}
+
+
+    <button
+      class="close"
+      onclick="
+        document.getElementById('mypage-modal').style.display='none'
+      "
+      style="
+        margin-top:15px;
+      "
+    >
+      閉じる
+    </button>
+
+  `;
+
+  void renderBlockSettings(content.querySelector("#block-settings"),user.id,myBlockedIds);
+};
+
+/* =========================
+   自分の投稿を削除
+========================= */
+/* =========================
+   通知から投稿へ移動
+========================= */
+
+window.openNotificationPost =
+async function(postId){
+
+  if(!postId){
+    return;
+  }
+const notificationId =
+  arguments[1];
+
+if(notificationId){
+
+  await supabase
+    .from("notifications")
+    .update({
+      is_read:true
+    })
+    .eq("id",notificationId);
+
+}
+  document
+    .getElementById("mypage-modal")
+    .style.display = "none";
+
+  await loadPosts();
+
+  setTimeout(function(){
+
+    const post =
+      document.getElementById(
+        "post-" + postId
+      );
+
+    if(post){
+
+      post.scrollIntoView({
+        behavior:"smooth",
+        block:"center"
+      });
+
+      post.style.boxShadow =
+        "0 0 0 3px rgba(48,86,125,.65)";
+
+      setTimeout(function(){
+
+        post.style.boxShadow = "";
+
+      },1800);
+
+    }
+
+  },150);
+
+};
+let myPostDeletionInProgress = false;
+
+window.deleteMyPost = async function(postId){
+
+  if(myPostDeletionInProgress) return;
+  myPostDeletionInProgress = true;
+
+  let postDeleted = false;
+
+  try{
+    const {
+      data: { user },
+      error: userError
+    } = await supabase.auth.getUser();
+
+    if(userError) throw userError;
+
+    if(!user){
+      alert("削除するにはログインしてください");
+      return;
+    }
+
+    // 削除前に、自分の投稿と画像URLを取得
+    const {
+      data: post,
+      error: fetchError
+    } = await supabase
+      .from("posts")
+      .select("id,image_url")
+      .eq("id", postId)
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if(fetchError) throw fetchError;
+
+    if(!post){
+      alert("投稿が見つからないか、削除する権限がありません。");
+      return;
+    }
+
+    if(!confirm(
+      "この投稿と投稿画像を削除しますか？\n\n" +
+      "この操作は取り消せません。"
+    )){
+      return;
+    }
+
+    // 自分のフォルダにある投稿画像だけを削除対象にする
+    let imagePath = null;
+    let imageCleanupFailed = false;
+
+    if(post.image_url){
+      try{
+        const imageUrl = new URL(post.image_url);
+        const storageUrl = new URL(SUPABASE_URL);
+        const prefix =
+          "/storage/v1/object/public/post-images/";
+
+        if(
+          imageUrl.origin !== storageUrl.origin ||
+          !imageUrl.pathname.startsWith(prefix)
+        ){
+          throw new Error("投稿画像の保存先を確認できません");
+        }
+
+        const path = decodeURIComponent(
+          imageUrl.pathname.slice(prefix.length)
+        );
+
+        if(
+          !path.startsWith(user.id + "/") ||
+          path.includes("..") ||
+          path.includes("\\")
+        ){
+          throw new Error("自分の画像フォルダではありません");
+        }
+
+        imagePath = path;
+
+      }catch(error){
+        console.warn("投稿画像の確認に失敗:", error);
+        imageCleanupFailed = true;
+      }
+    }
+
+    // 投稿の削除成功を確認してから画像を削除
+    const {
+      data: deletedPosts,
+      error: deleteError
+    } = await supabase
+      .from("posts")
+      .delete()
+      .eq("id", postId)
+      .eq("user_id", user.id)
+      .select("id");
+
+    if(deleteError) throw deleteError;
+
+    if(!deletedPosts || deletedPosts.length === 0){
+      alert("投稿の削除を確認できませんでした。再読み込みしてください。");
+      return;
+    }
+
+    postDeleted = true;
+
+    if(imagePath){
+      try{
+        const {
+          data: deletedImages,
+          error: imageError
+        } = await supabase.storage
+          .from("post-images")
+          .remove([imagePath]);
+
+        if(imageError) throw imageError;
+
+        if(!deletedImages || deletedImages.length === 0){
+          throw new Error("画像の削除結果を確認できません");
+        }
+
+      }catch(error){
+        console.warn("投稿画像の削除に失敗:", error);
+        imageCleanupFailed = true;
+      }
+    }
+
+    if(imageCleanupFailed){
+      alert(
+        "投稿は削除しました。\n" +
+        "ただし、保存先の画像の削除を確認できませんでした。\n" +
+        "画像が残っている可能性があります。"
+      );
+    }else{
+      alert(
+        post.image_url
+          ? "投稿と投稿画像を削除しました！"
+          : "投稿を削除しました！"
+      );
+    }
+
+  }catch(error){
+    console.error("投稿削除エラー:", error);
+
+    alert(
+      (postDeleted
+        ? "投稿は削除しましたが、後処理でエラーが発生しました。\n"
+        : "投稿の削除処理でエラーが発生しました。\n") +
+      (error?.message || "通信状態を確認してください。")
+    );
+
+  }finally{
+    try{
+      if(postDeleted){
+        await Promise.all([
+          openMyPage(),
+          loadPosts()
+        ]);
+      }
+    }catch(error){
+      console.error("削除後の画面更新エラー:", error);
+      alert("画面の更新に失敗しました。再読み込みしてください。");
+    }finally{
+      myPostDeletionInProgress = false;
+    }
+  }
+};
+/* =========================
+   自分の投稿を編集
+========================= */
+
+window.editMyPost =
+async function(postId){
+
+  /* ログイン確認 */
+
+  const {
+    data:{
+      user
+    }
+  } = await supabase.auth.getUser();
+
+
+  if(!user){
+
+    alert(
+      "投稿を編集するにはログインしてください"
+    );
+
+    return;
+
+  }
+
+
+  /* 投稿取得 */
+
+  const {
+    data:post,
+    error:postError
+  } = await supabase
+
+    .from("posts")
+
+    .select("*")
+
+    .eq("id",postId)
+
+    .eq("user_id",user.id)
+
+    .maybeSingle();
+
+
+  if(postError){
+
+    console.error(
+      "投稿取得エラー:",
+      postError
+    );
+
+    alert(
+      "投稿の取得に失敗しました。\n" +
+      postError.message
+    );
+
+    return;
+
+  }
+
+
+  if(!post){
+
+    alert(
+      "この投稿を編集する権限がありません"
+    );
+
+    return;
+
+  }
+
+
+  /* タイトル編集 */
+
+  const newTitle =
+    prompt(
+      "タイトルを編集してください",
+      post.title || ""
+    );
+
+
+  if(newTitle === null){
+
+    return;
+
+  }
+
+
+  const title =
+    newTitle.trim();
+
+
+  if(!title){
+
+    alert(
+      "タイトルを入力してください"
+    );
+
+    return;
+
+  }
+
+
+  /* 本文編集 */
+
+  const newBody =
+    prompt(
+      "本文を編集してください",
+      post.body || ""
+    );
+
+
+  if(newBody === null){
+
+    return;
+
+  }
+
+
+  const body =
+    newBody.trim();
+
+
+  if(!body){
+
+    alert(
+      "本文を入力してください"
+    );
+
+    return;
+
+  }
+
+
+  /* データ更新 */
+
+  const {
+    error
+  } = await supabase
+
+    .from("posts")
+
+    .update({
+
+      title:title,
+
+      body:body,
+
+      updated_at:new Date().toISOString()
+
+    })
+
+    .eq("id",postId)
+
+    .eq("user_id",user.id);
+
+
+  if(error){
+
+    console.error(
+      "投稿編集エラー:",
+      error
+    );
+
+    alert(
+      "投稿の編集に失敗しました。\n" +
+      error.message
+    );
+
+    return;
+
+  }
+
+
+  alert(
+    "投稿を編集しました！✏️"
+  );
+
+
+  /* 画面更新 */
+
+  await loadPosts();
+
+  await openMyPage();
+
+};
+/* =========================
+   トップ画面の未読通知ボタン
+========================= */
+
+const topNoticeButton = document.createElement("button");
+
+topNoticeButton.id = "top-notice-button";
+topNoticeButton.type = "button";
+topNoticeButton.hidden = true;
+
+topNoticeButton.style.cssText = `
+  width:100%;
+  max-width:420px;
+  margin:16px auto 0;
+  padding:14px 18px;
+  background:linear-gradient(135deg,#152b40,#36536d);
+  color:#ffffff;
+  border:1px solid #f8bd38;
+  border-radius:12px;
+  font-size:15px;
+  font-weight:900;
+  cursor:pointer;
+  box-shadow:0 6px 20px rgba(48,86,125,.18);
+`;
+
+topNoticeButton.setAttribute("aria-live", "polite");
+
+document.getElementById("auth-area").after(topNoticeButton);
+
+topNoticeButton.onclick = function(){
+  window.openMyPage();
+};
+
+let topNoticeRequest = 0;
+
+async function refreshTopNotice(){
+  const requestId = ++topNoticeRequest;
+
+  try{
+    const { data, error:sessionError } =
+      await supabase.auth.getSession();
+
+    if(requestId !== topNoticeRequest) return;
+
+    if(sessionError) throw sessionError;
+
+    const user = data.session?.user;
+
+    if(!user){
+      topNoticeButton.hidden = true;
+      topNoticeButton.textContent = "";
+      delete topNoticeButton.dataset.userId;
+      return;
+    }
+
+    if(topNoticeButton.dataset.userId !== user.id){
+      topNoticeButton.textContent = "🔔 通知を確認中…";
+      topNoticeButton.dataset.userId = user.id;
+    }
+
+    topNoticeButton.hidden = false;
+
+    const ids = await loadBlockIds(user.id);
+    if(requestId !== topNoticeRequest) return;
+    const { count, error } = await skipBlockedSenders(supabase
+      .from("notifications")
+      .select("id", { count:"exact", head:true })
+      .eq("user_id", user.id)
+      .eq("is_read", false),ids);
+
+    if(requestId !== topNoticeRequest) return;
+
+    if(error) throw error;
+
+    const unread = count ?? 0;
+
+    topNoticeButton.textContent = unread > 0
+      ? `🔔 未読の通知 ${unread}件 ›`
+      : "🔔 未読の通知はありません";
+
+    topNoticeButton.style.borderColor =
+      unread > 0 ? "#f8bd38" : "#36536d";
+
+  }catch(error){
+    if(requestId !== topNoticeRequest) return;
+
+    console.error("未読通知数の取得エラー:", error);
+
+    topNoticeButton.textContent =
+      "🔔 通知数を取得できませんでした";
+
+    topNoticeButton.hidden = false;
+  }
+}
+
+/* ログイン・ログアウト時に更新 */
+supabase.auth.onAuthStateChange(() => {
+  ++topNoticeRequest;
+  topNoticeButton.hidden = true;
+
+  setTimeout(() => {
+    refreshTopNotice();
+  }, 0);
+});
+
+/* ホーム画面のアプリに戻ったときに更新 */
+document.addEventListener("visibilitychange", () => {
+  if(!document.hidden){
+    refreshTopNotice();
+  }
+});
+
+/* 表示中は30秒ごとに更新 */
+setInterval(() => {
+  if(!document.hidden){
+    refreshTopNotice();
+  }
+}, 30000);
+
+/* 通知を開いて既読にした後に更新 */
+const originalOpenNotificationPost =
+  window.openNotificationPost;
+
+window.openNotificationPost = async function(...args){
+  try{
+    return await originalOpenNotificationPost.apply(this, args);
+  }finally{
+    await refreshTopNotice();
+  }
+};
+
+refreshTopNotice();
+updateAuthArea();
+/* =========================
+   投稿画像プレビュー
+========================= */
+
+const postImageInput =
+document.getElementById("post-image");
+
+const postImagePreview =
+document.getElementById("post-image-preview");
+
+
+postImageInput.addEventListener(
+  "change",
+  function(){
+
+    postImagePreview.innerHTML = "";
+
+    const file =
+      this.files[0];
+
+    if(!file){
+      return;
+    }
+
+
+    /* 画像か確認 */
+
+    if(!file.type.startsWith("image/")){
+
+      alert(
+        "画像ファイルを選択してください"
+      );
+
+      this.value = "";
+
+      return;
+    }
+
+
+    /* 5MB制限 */
+
+    if(file.size > 5 * 1024 * 1024){
+
+      alert(
+        "画像は5MB以下にしてください"
+      );
+
+      this.value = "";
+
+      return;
+    }
+
+
+    /* プレビュー作成 */
+
+    const reader =
+      new FileReader();
+
+
+    reader.onload =
+      function(e){
+
+        postImagePreview.innerHTML = `
+
+          <div
+            style="
+              margin-top:10px;
+              position:relative;
+            "
+          >
+
+            <div
+              style="
+                font-size:13px;
+                color:#666;
+                margin-bottom:6px;
+              "
+            >
+              📷 プレビュー
+            </div>
+
+
+            <img
+              src="${e.target.result}"
+              alt="画像プレビュー"
+              style="
+                width:100%;
+                max-width:600px;
+                max-height:400px;
+                object-fit:contain;
+                border-radius:12px;
+                border:1px solid #ddd;
+                display:block;
+              "
+            >
+
+          </div>
+
+        `;
+      };
+
+
+    reader.readAsDataURL(file);
+
+  }
+);
+
+// 他のユーザーのプロフィール表示
+window.openPublicProfile = async function(userId){
+
+  if(!uuidPattern.test(userId || "")){
+    alert("プロフィールがありません");
+    return;
+  }
+
+  const old = document.getElementById("public-profile");
+  if(old) old.remove();
+
+  const modal = document.createElement("dialog");
+
+  modal.id = "public-profile";
+
+  modal.style.cssText = `
+    box-sizing:border-box;
+    width:92%;
+    max-width:520px;
+    max-height:85vh;
+    overflow:auto;
+    background:#112638;
+    color:#dce6f1;
+    border:1px solid #405c72;
+    border-radius:18px;
+    padding:20px;
+  `;
+
+  modal.innerHTML = `
+    <button onclick="this.closest('dialog').close()"
+      style="padding:10px;color:white;background:#193850;border:1px solid #405c72;border-radius:10px;">
+      ← 掲示板に戻る
+    </button>
+    <div id="public-profile-content">
+      読み込み中...
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+  modal.addEventListener("close",()=>modal.remove());
+  modal.showModal();
+
+  const content = modal.querySelector("#public-profile-content");
+
+  try{
+
+    const {data: sessionData,error:sessionError} = await supabase.auth.getSession();
+    if(sessionError) throw sessionError;
+    const viewer = sessionData.session?.user;
+    const ids = await loadBlockIds(viewer?.id);
+    if(!modal.open) return;
+    if(ids.has(userId)){
+      content.textContent = "ブロック中のユーザーです。解除はマイページからできます。";
+      return;
+    }
+
+    const {data:profile,error} = await supabase
+      .from("profiles")
+      .select("nickname,prefecture,truck_type,bio,avatar_url")
+      .eq("id",userId)
+      .maybeSingle();
+
+    if(error) throw error;
+
+    const {data:posts,count,error:postError} = await supabase
+      .from("posts")
+      .select("id,title,body,category,likes,created_at,author,prefecture",{count:"exact"})
+      .eq("user_id",userId)
+      .order("created_at",{ascending:false})
+      .limit(30);
+
+    if(postError) throw postError;
+    if(!modal.open) return;
+
+    const list = posts || [];
+
+    content.innerHTML = `
+      <div style="text-align:center;padding:20px 0;">
+
+        <div id="public-profile-avatar"
+          style="font-size:50px;">👤</div>
+
+        <h2 style="color:white;">
+          ${escapeHtml(profile?.nickname || list[0]?.author || "名無しの運転手")}
+          ${officialBadge(userId)}
+        </h2>
+
+        <p>📍 ${escapeHtml(profile?.prefecture || list[0]?.prefecture || "未設定")}</p>
+
+        <p>🚚 ${escapeHtml(profile?.truck_type || "未設定")}</p>
+
+        <p style="white-space:pre-wrap;overflow-wrap:anywhere;">
+          ${escapeHtml(profile?.bio || "自己紹介はまだありません")}
+        </p>
+
+        <div style="padding:15px;background:#0b1929;border-radius:12px;color:#f8bd38;">
+          投稿 ${count ?? list.length}件
+          ｜ 👍 ${list.reduce((sum,p)=>sum+(Number(p.likes)||0),0)}
+        </div>
+
+      </div>
+
+      ${viewer && viewer.id !== userId ? '<button type="button" class="block-profile-button" data-block-profile>このユーザーをブロック</button>' : ''}
+      <h3>最近の投稿</h3>
+
+      ${list.map(p=>`
+        <div style="
+          border:1px solid #405c72;
+          border-radius:12px;
+          padding:14px;
+          margin-bottom:12px;
+          overflow-wrap:anywhere;
+        ">
+          <small>${escapeHtml(p.category || "")}</small>
+          <h3>${escapeHtml(p.title || "")}</h3>
+          <p style="white-space:pre-wrap;">${escapeHtml(p.body || "")}</p>
+          <small>👍 ${Number(p.likes)||0}</small>
+        </div>
+      `).join("") || "まだ投稿はありません"}
+    `;
+
+    const blockButton = content.querySelector("[data-block-profile]");
+    blockButton?.addEventListener("click",async () => {
+      if(!confirm("このユーザーをブロックしますか？\n相手の投稿・返信と相手からの通知は、あなたの画面に表示されなくなります。解除はマイページからできます。")) return;
+      if(!(await changeUserBlock(viewer.id,userId,true,blockButton))) return;
+      document.getElementById("posts").replaceChildren();
+      modal.close();
+      await Promise.all([loadPosts(),refreshTopNotice()]);
+    });
+
+    if(profile?.avatar_url){
+      try{
+        const url = new URL(profile.avatar_url);
+
+        if(url.protocol === "https:"){
+          const img = document.createElement("img");
+          img.src = url.href;
+          img.alt = "プロフィール画像";
+          img.style.cssText = "width:90px;height:90px;border-radius:50%;object-fit:cover;border:2px solid #f8bd38;";
+
+          content.querySelector("#public-profile-avatar")
+            .replaceChildren(img);
+        }
+      }catch(e){}
+    }
+
+  }catch(error){
+
+    console.error(error);
+    content.textContent = "プロフィールの取得に失敗しました。";
+
+  }
+
+};
+
+</script>
+</body>
+</html>
