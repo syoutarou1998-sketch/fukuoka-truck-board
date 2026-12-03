@@ -1516,6 +1516,16 @@ input,select,textarea,.search-input{background:#0b1b2c!important;color:#f0f5fa!i
 }
 .blocked-user-row button { flex-shrink:0; margin-top:8px; }
 .block-profile-button { width:100%; }
+.release-links { display:flex; justify-content:center; gap:16px; flex-wrap:wrap; margin:20px 0 6px; }
+.release-links a { color:#dce6f1; text-decoration:underline; font-size:14px; padding:8px 4px; }
+.account-danger { border-top:1px solid #36536d; margin-top:22px; padding-top:12px; }
+.account-danger button, #delete-account-confirm { color:#fff1f1; background:#612433; border:1px solid #ff8f8f; min-height:44px; border-radius:10px; }
+#delete-account-dialog { background:#112638; color:#dce6f1; border:1px solid #405c72; border-radius:16px; width:min(90%,480px); box-sizing:border-box; padding:20px; }
+#delete-account-dialog::backdrop { background:#020813cc; }
+#delete-account-dialog label { display:block; margin:12px 0 6px; }
+#delete-account-dialog input { display:block; width:100%; box-sizing:border-box; }
+#delete-account-dialog p { line-height:1.6; }
+#delete-account-dialog [role="status"] { color:#fff0ac; }
 </style>
 </head>
 
@@ -1530,6 +1540,10 @@ input,select,textarea,.search-input{background:#0b1b2c!important;color:#f0f5fa!i
 ドライバー同士で、現場の声をつなごう。
 </p>
 
+<nav class="release-links" aria-label="掲示板のご案内">
+  <a href="./support.html">利用ルール・お問い合わせ</a>
+  <a href="./privacy.html">プライバシーポリシー</a>
+</nav>
 <div id="auth-area" style="margin-top:15px;">
 
 <button
@@ -2007,11 +2021,12 @@ maxlength="2000"
 placeholder="内容を入力"
 ></textarea>
 <label>画像（任意）</label>
+<p style="color:#9aafc4;font-size:.9rem">画像付き投稿は運営の確認後に公開されます。JPEG・PNG・WebP、5MB以下。</p>
 
 <input
 id="post-image"
 type="file"
-accept="image/*"
+accept="image/jpeg,image/png,image/webp"
 >
 
 <div
@@ -2040,6 +2055,18 @@ onclick="closeModal()"
 
 
 
+<dialog id="delete-account-dialog" aria-labelledby="delete-account-title">
+  <form id="delete-account-form">
+    <h2 id="delete-account-title">アカウントを削除しますか？</h2>
+    <p>この操作は取り消せません。アカウント、プロフィール、あなたの投稿・返信・画像などが削除されます。他の人の返信があるスレッドには、元の投稿を削除したことを示す表示だけが残る場合があります。</p>
+    <label for="delete-account-password">本人確認のため、現在のパスワードを入力</label>
+    <input type="password" id="delete-account-password" autocomplete="current-password" maxlength="1024" required>
+    <p id="delete-account-status" role="status" aria-live="polite"></p>
+    <button type="button" class="close" id="delete-account-cancel">キャンセル</button>
+    <button type="submit" id="delete-account-confirm">完全に削除する</button>
+  </form>
+</dialog>
+
 <script type="module">
 
 import {
@@ -2063,6 +2090,62 @@ SUPABASE_URL,
 SUPABASE_KEY
 );
 
+
+
+// New post images are private until a moderator approves the submission.
+const reviewImageBucket = "board-review-images";
+const reviewImageExt = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
+const reviewPathPattern = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
+
+async function moderatedImageUrls(posts){
+  const paths = [...new Set((posts || []).map(row => row.moderated_image_path)
+    .filter(path => typeof path === "string" && reviewPathPattern.test(path)))];
+  const urls = new Map();
+  try{
+    for(let i=0;i<paths.length;i+=100){
+      const {data,error} = await supabase.storage.from(reviewImageBucket)
+        .createSignedUrls(paths.slice(i,i+100),3600);
+      if(error) throw error;
+      for(const item of data || []){
+        if(item.signedUrl && !item.error) urls.set(item.path,item.signedUrl);
+      }
+    }
+  }catch(error){
+    console.error("公開済み画像の取得エラー:",error);
+  }
+  return urls;
+}
+
+function boardModerationError(error,fallback){
+  if(error?.message === "BOARD_TEXT_REQUIRES_EDIT"){
+    return "投稿ルールに合わない表現が含まれています。内容を見直してください。";
+  }
+  if(error?.message === "BOARD_IMAGE_REVIEW_REQUIRED"){
+    return "画像投稿の手順が更新されました。掲示板を開き直してください。";
+  }
+  return fallback;
+}
+
+async function loadMyImageReviewStatus(node,userId){
+  try{
+    const {data,error} = await supabase.from("board_image_reviews")
+      .select("title,status,created_at").eq("user_id",userId)
+      .order("created_at",{ascending:false}).limit(20);
+    if(error) throw error;
+    if(!node.isConnected) return;
+    node.replaceChildren();
+    if(!data?.length){ node.textContent="画像付き投稿の審査履歴はありません。"; return; }
+    const names = {pending:"確認待ち",approved:"公開済み（確認時）",rejected:"非公開"};
+    for(const item of data){
+      const row = document.createElement("p");
+      row.textContent = (names[item.status] || "不明") + "： " + item.title;
+      node.append(row);
+    }
+  }catch(error){
+    if(node.isConnected) node.textContent="確認状況を取得できませんでした。開き直してください。";
+    console.error("画像審査履歴エラー:",error);
+  }
+}
 
 let currentCategory =
 "すべて";
@@ -2481,6 +2564,9 @@ return;
 }
 
 
+const boardImageUrls = await moderatedImageUrls(filteredPosts);
+if(request !== boardRequest) return;
+
 const postIds =
 filteredPosts.map(
 post => post.id
@@ -2815,7 +2901,7 @@ post.body
 )}
 
 </p>
-${post.image_url ? `
+${(boardImageUrls.get(post.moderated_image_path) || post.image_url) ? `
 
 <div
 style="
@@ -2824,7 +2910,7 @@ margin-top:12px;
 >
 
 <img
-src="${escapeHtml(post.image_url)}"
+src="${escapeHtml(boardImageUrls.get(post.moderated_image_path) || post.image_url)}"
 alt="投稿画像"
 loading="lazy"
 style="
@@ -2902,6 +2988,8 @@ id="post-reason-${post.id}"
 広告・宣伝
 </option>
 
+<option>不適切な画像・性的な内容</option>
+<option>個人情報・脅迫</option>
 <option>
 その他
 </option>
@@ -3071,10 +3159,10 @@ const imageFile =
 imageInput.files[0] || null;
 if(imageFile){
 
-  if(!imageFile.type.startsWith("image/")){
+  if(!Object.hasOwn(reviewImageExt,imageFile.type)){
 
     alert(
-      "画像ファイルのみアップロードできます"
+      "JPEG・PNG・WebPの画像を選んでください"
     );
 
     return;
@@ -3126,136 +3214,39 @@ button.textContent =
 "投稿中...";
 
 
-/* =========================
-   画像アップロード
-========================= */
-
-let imageUrl = null;
-
-if(imageFile){
-
-const fileExt =
-imageFile.name
-.split(".")
-.pop()
-.toLowerCase();
-
-
-const fileName =
-user.id +
-"/" +
-Date.now() +
-"." +
-fileExt;
-
-
-const {
-error:uploadError
-} =
-await supabase
-.storage
-.from("post-images")
-.upload(
-fileName,
-imageFile,
-{
-contentType:imageFile.type,
-upsert:false
-}
-);
-
-
-if(uploadError){
-
-console.error(
-"画像アップロードエラー:",
-uploadError
-);
-
-button.disabled =
-false;
-
-button.textContent =
-"投稿する";
-
-
-alert(
-"画像のアップロードに失敗しました。\n" +
-uploadError.message
-);
-
-return;
-
-}
-
-
-/* 公開URL取得 */
-
-const {
-data:publicUrlData
-} =
-supabase
-.storage
-.from("post-images")
-.getPublicUrl(
-fileName
-);
-
-
-imageUrl =
-publicUrlData.publicUrl;
-
-}
-
-
-/* =========================
-   投稿
-========================= */
-
-const {error} =
-await supabase
-
-.from("posts")
-
-.insert({
-
-user_id:user.id,
-
-author:author,
-
-category:category,
-
-prefecture:prefecture,
-
-title:title,
-
-body:body,
-
-image_url:imageUrl
-
-});
-
-
-button.disabled =
-false;
-
-
-button.textContent =
-"投稿する";
-
-
-if(error){
-
-console.error(error);
-
-
-alert(
-"投稿に失敗しました。\n" +
-error.message
-);
-
-return;
-
+const postPayload = {user_id:user.id,author,category,prefecture,title,body};
+try{
+  if(!imageFile){
+    const {error} = await supabase.from("posts").insert(postPayload);
+    if(error) throw error;
+  }else{
+    const ext = reviewImageExt[imageFile.type];
+    const path = user.id + "/" + crypto.randomUUID() + "." + ext;
+    const bucket = supabase.storage.from(reviewImageBucket);
+    const {error:uploadError} = await bucket.upload(path,imageFile,{contentType:imageFile.type,upsert:false});
+    if(uploadError) throw uploadError;
+    const {error:submitError} = await supabase.from("board_image_reviews")
+      .insert({...postPayload,path});
+    if(submitError){
+      // A lost response does not prove the insert failed. Check before deleting the upload.
+      const {data:known,error:checkError} = await supabase.from("board_image_reviews")
+        .select("id").eq("user_id",user.id).eq("path",path).maybeSingle();
+      if(!known){
+        if(!checkError){
+          const {error:cleanupError} = await bucket.remove([path]);
+          if(cleanupError) console.error("未送信画像の整理エラー:",cleanupError);
+        }
+        throw submitError;
+      }
+    }
+  }
+}catch(error){
+  console.error("投稿の受付エラー:",error);
+  alert(boardModerationError(error,"投稿を受け付けられませんでした。マイページの確認状況を見てから、もう一度お試しください。"));
+  return;
+}finally{
+  button.disabled = false;
+  button.textContent = "投稿する";
 }
 
 
@@ -3286,7 +3277,7 @@ closeModal();
 
 
 alert(
-"投稿しました！🚛"
+imageFile ? "確認を依頼しました。確認状況はマイページで見られます。" : "投稿しました！🚛"
 );
 
 
@@ -3712,8 +3703,7 @@ await supabase
     );
 
     alert(
-      "返信に失敗しました。\n" +
-      error.message
+      boardModerationError(error,"返信に失敗しました。少し時間をおいてやり直してください。")
     );
 
     return;
@@ -6105,6 +6095,8 @@ const notificationSection = `
      投稿一覧
   ========================= */
 
+  const boardImageUrls = await moderatedImageUrls(posts);
+  if(request !== myPageRequest) return;
   let postsHtml = "";
 
 
@@ -6161,10 +6153,10 @@ const notificationSection = `
           </div>
 
           
-          ${post.image_url ? `
+          ${(boardImageUrls.get(post.moderated_image_path) || post.image_url) ? `
             <div style="margin-top:12px;">
               <img
-                src="${escapeHtml(post.image_url)}"
+                src="${escapeHtml(boardImageUrls.get(post.moderated_image_path) || post.image_url)}"
                 alt="投稿画像"
                 loading="lazy"
                 style="
@@ -6365,6 +6357,10 @@ const notificationSection = `
   <summary>ブロックしたユーザー (${myBlockedIds.size})</summary>
   <div data-block-list>${myBlockedIds.size ? "読み込み中..." : "ブロック中のユーザーはいません。"}</div>
 </details>
+<details class="block-settings">
+  <summary>画像付き投稿の確認状況</summary>
+  <div id="mypage-image-review-status">読み込み中…</div>
+</details>
 ${notificationSection}
     <!-- =========================
      いいねした投稿
@@ -6398,6 +6394,9 @@ ${likedPostsHtml}
 </div>
 
 ${postsHtml}
+    <section class="account-danger" aria-label="アカウント管理">
+      <button type="button" class="close" id="open-delete-account">アカウント削除</button>
+    </section>
 
 
     <button
@@ -6415,6 +6414,8 @@ ${postsHtml}
   `;
 
   void renderBlockSettings(content.querySelector("#block-settings"),user.id,myBlockedIds);
+  content.querySelector("#open-delete-account").addEventListener("click",() => openDeleteAccount(user.id));
+  void loadMyImageReviewStatus(content.querySelector("#mypage-image-review-status"),user.id);
 };
 
 /* =========================
@@ -6505,7 +6506,7 @@ window.deleteMyPost = async function(postId){
       error: fetchError
     } = await supabase
       .from("posts")
-      .select("id,image_url")
+      .select("id,image_url,moderated_image_path")
       .eq("id", postId)
       .eq("user_id", user.id)
       .maybeSingle();
@@ -6526,7 +6527,16 @@ window.deleteMyPost = async function(postId){
 
     // 自分のフォルダにある投稿画像だけを削除対象にする
     let imagePath = null;
+    let imageBucket = "post-images";
     let imageCleanupFailed = false;
+    if(post.moderated_image_path){
+      if(reviewPathPattern.test(post.moderated_image_path) && post.moderated_image_path.startsWith(user.id + "/")){
+        imagePath = post.moderated_image_path;
+        imageBucket = reviewImageBucket;
+      }else{
+        imageCleanupFailed = true;
+      }
+    }
 
     if(post.image_url){
       try{
@@ -6588,7 +6598,7 @@ window.deleteMyPost = async function(postId){
           data: deletedImages,
           error: imageError
         } = await supabase.storage
-          .from("post-images")
+          .from(imageBucket)
           .remove([imagePath]);
 
         if(imageError) throw imageError;
@@ -6611,7 +6621,7 @@ window.deleteMyPost = async function(postId){
       );
     }else{
       alert(
-        post.image_url
+        (post.image_url || post.moderated_image_path)
           ? "投稿と投稿画像を削除しました！"
           : "投稿を削除しました！"
       );
@@ -6809,8 +6819,7 @@ async function(postId){
     );
 
     alert(
-      "投稿の編集に失敗しました。\n" +
-      error.message
+      boardModerationError(error,"編集に失敗しました。少し時間をおいてやり直してください。")
     );
 
     return;
@@ -6990,10 +6999,10 @@ postImageInput.addEventListener(
 
     /* 画像か確認 */
 
-    if(!file.type.startsWith("image/")){
+    if(!Object.hasOwn(reviewImageExt,file.type)){
 
       alert(
-        "画像ファイルを選択してください"
+        "JPEG・PNG・WebPの画像を選んでください"
       );
 
       this.value = "";
@@ -7225,6 +7234,75 @@ window.openPublicProfile = async function(userId){
 
 };
 
+const deletionDialog = document.getElementById("delete-account-dialog");
+const deletionForm = document.getElementById("delete-account-form");
+const deletionPassword = document.getElementById("delete-account-password");
+const deletionStatus = document.getElementById("delete-account-status");
+const deletionConfirm = document.getElementById("delete-account-confirm");
+const deletionCancel = document.getElementById("delete-account-cancel");
+let deletionUserId = null;
+let deletionRunning = false;
+
+function openDeleteAccount(userId){
+  if(deletionRunning || deletionDialog.open) return;
+  deletionUserId = userId;
+  deletionPassword.value = "";
+  deletionStatus.textContent = "";
+  deletionDialog.showModal();
+  deletionCancel.focus();
+}
+
+deletionCancel.addEventListener("click",() => deletionDialog.close());
+deletionDialog.addEventListener("cancel",event => {
+  if(deletionRunning) event.preventDefault();
+});
+deletionDialog.addEventListener("close",() => {
+  deletionPassword.value = "";
+  deletionUserId = null;
+});
+deletionForm.addEventListener("submit",async event => {
+  event.preventDefault();
+  if(deletionRunning || !deletionUserId || !deletionPassword.value) return;
+  const expectedUser = deletionUserId;
+  const password = deletionPassword.value;
+  deletionPassword.value = "";
+  deletionRunning = true;
+  deletionCancel.disabled = deletionConfirm.disabled = deletionPassword.disabled = true;
+  deletionStatus.textContent = "削除しています。この画面を閉じないでください。";
+
+  try{
+    const {data:sessionData,error:sessionError} = await supabase.auth.getSession();
+    const session = sessionData?.session;
+    if(sessionError || !session || session.user.id !== expectedUser){
+      deletionStatus.textContent = "ログイン状態が変わりました。マイページを開き直してください。";
+      return;
+    }
+    const {data,error} = await supabase.functions.invoke("delete-board-account",{
+      headers:{Authorization:"Bearer " + session.access_token},
+      body:{password}
+    });
+    if(error || data?.deleted !== true){
+      const status = error?.context?.status;
+      deletionStatus.textContent = status === 401 || status === 403
+        ? "本人確認ができませんでした。パスワードとログイン状態を確認してください。"
+        : status === 409 || status === 429
+        ? "すぐには処理できません。少し待ってからやり直してください。"
+        : "削除の完了を確認できませんでした。再度お試しいただくか、運営へお問い合わせください。";
+      return;
+    }
+    // The server has already confirmed deletion. A local logout error must not
+    // turn that confirmed result into an apparent deletion failure.
+    try { await supabase.auth.signOut({scope:"local"}); } catch {}
+    deletionDialog.close();
+    alert("アカウントを削除しました。");
+    window.location.reload();
+  }catch{
+    deletionStatus.textContent = "削除の完了を確認できませんでした。通信を確認してください。";
+  }finally{
+    deletionRunning = false;
+    deletionCancel.disabled = deletionConfirm.disabled = deletionPassword.disabled = false;
+  }
+});
 </script>
 </body>
 </html>

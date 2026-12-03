@@ -198,6 +198,12 @@ button{
     </div>
 
     <div id="reports"></div>
+    <section class="card" aria-labelledby="board-image-review-heading" style="margin-top:1.5rem">
+      <h2 id="board-image-review-heading">画像付き投稿の確認</h2>
+      <p>先に本文、次に画像を確認し、問題のない投稿だけ公開してください。</p>
+      <button type="button" id="board-image-review-refresh">確認待ちを更新</button>
+      <div id="board-image-review-list" aria-live="polite"></div>
+    </section>
 
   </div>
 
@@ -227,6 +233,110 @@ createClient(
 );
 
 
+
+
+const reviewBucket = "board-review-images";
+const reviewList = document.getElementById("board-image-review-list");
+const refreshReview = document.getElementById("board-image-review-refresh");
+let reviewGeneration = 0;
+
+refreshReview.addEventListener("click",loadImageReviews);
+
+function makeText(tag,text){
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+
+async function loadImageReviews(){
+  const generation = ++reviewGeneration;
+  reviewList.textContent = "読み込み中…";
+  try{
+    const {data,error} = await supabase.from("board_image_reviews")
+      .select("id,title,body,author,category,prefecture,path,created_at")
+      .eq("status","pending").order("created_at").limit(25);
+    if(error) throw error;
+    if(generation !== reviewGeneration) return;
+    reviewList.replaceChildren();
+    if(!data?.length){ reviewList.textContent="確認待ちの画像投稿はありません。"; return; }
+
+    for(const item of data){
+      const card = document.createElement("article");
+      card.style.cssText = "border:1px solid #aaa; border-radius:.5rem; padding:1rem; margin:.75rem 0;";
+      const body = makeText("p",item.body);
+      body.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere";
+      const preview = makeText("p","画像プレビュー未表示");
+      const view = makeText("button","画像を表示");
+      const allow = makeText("button","確認して公開");
+      const deny = makeText("button","非公開にする");
+      for(const button of [view,allow,deny]) button.type = "button";
+      allow.disabled = true;
+      view.addEventListener("click",async()=>{
+        view.disabled = true;
+        try{
+          const {data,error} = await supabase.storage.from(reviewBucket).createSignedUrl(item.path,120);
+          if(error || !data?.signedUrl) throw error || new Error("preview unavailable");
+          const img = document.createElement("img");
+          img.alt = "審査対象の画像";
+          img.style.cssText = "display:block;max-width:100%;max-height:380px;object-fit:contain";
+          img.addEventListener("load",()=>{if(!deny.disabled) allow.disabled=false;},{once:true});
+          img.addEventListener("error",()=>{ preview.textContent="画像を表示できません。公開しないでください。"; view.disabled=false; },{once:true});
+          preview.replaceChildren(img);
+          img.src = data.signedUrl;
+        }catch(error){
+          console.error("審査画像の取得エラー:",error);
+          preview.textContent="画像を取得できません。公開しないでください。";
+          view.disabled = false;
+        }
+      });
+      async function decide(approve){
+        if(!confirm(approve ? "確認したこの投稿を公開しますか？" : "この投稿を非公開にしますか？")) return;
+        const previouslyDisabled = allow.disabled;
+        allow.disabled = true; deny.disabled = true;
+        try{
+          const {data,error} = await supabase.rpc("board_decide_image_review",{review_id:item.id,approve});
+          if(error || data !== (approve ? "approved" : "rejected")) throw error || new Error("review not saved");
+          if(!approve){
+            const {error:cleanupError} = await supabase.storage.from(reviewBucket).remove([item.path]);
+            if(cleanupError){
+              console.error("非公開画像の整理エラー:",cleanupError);
+              alert("公開はされません。非公開の画像ファイルの削除を確認できませんでした。");
+            }
+          }
+          await loadImageReviews();
+        }catch(error){
+          console.error("画像審査の保存エラー:",error);
+          alert("審査結果を保存できませんでした。最新の状態を確認してください。");
+          allow.disabled = previouslyDisabled; deny.disabled = false;
+        }
+      }
+      allow.addEventListener("click",()=>decide(true));
+      deny.addEventListener("click",()=>decide(false));
+      card.append(makeText("h3",item.title),makeText("p",[item.author,item.category,item.prefecture].filter(Boolean).join(" / ")),
+        body,view,preview,allow,deny);
+      reviewList.append(card);
+    }
+  }catch(error){
+    if(generation !== reviewGeneration) return;
+    reviewList.textContent="画像確認待ち一覧を取得できません。権限と接続を確認してください。";
+    console.error("画像審査一覧エラー:",error);
+  }
+}
+
+async function loadReportReviewUrls(posts){
+  const paths = [...new Set(posts.map(p=>p.moderated_image_path).filter(Boolean))];
+  if(!paths.length) return new Map();
+  const urls = new Map();
+  for(let i=0;i<paths.length;i+=100){
+    const {data,error} = await supabase.storage.from(reviewBucket)
+      .createSignedUrls(paths.slice(i,i+100),600);
+    if(error){ console.error("通報された画像の取得エラー:",error); continue; }
+    for(const row of data || []){
+      if(row.signedUrl && !row.error) urls.set(row.path,row.signedUrl);
+    }
+  }
+  return urls;
+}
 
 /* =========================
    ログイン
@@ -328,6 +438,7 @@ loginButton.addEventListener("click", async () => {
 
 
   loadReports();
+  loadImageReviews();
 
 });
 
@@ -364,31 +475,31 @@ async function deletePost(postId, reportId) {
   const postResult = await supabase
     .from("posts")
     .delete()
-    .eq("id", postId);
+    .eq("id", postId)
+    .select("moderated_image_path")
+    .maybeSingle();
 
-  if (postResult.error) {
+  if (postResult.error || !postResult.data) {
     alert(
       "投稿の削除に失敗しました：\n" +
-      postResult.error.message
+      (postResult.error?.message || "投稿が見つかりません")
     );
     return;
   }
 
-  const reportResult = await supabase
-    .from("reports")
-    .delete()
-    .eq("id", reportId);
-
-  if (reportResult.error) {
-    alert(
-      "投稿は削除しましたが、\n" +
-      "通報の削除に失敗しました：\n" +
-      reportResult.error.message
-    );
-    return;
+  // Existing reports.post_id ON DELETE CASCADE also removes reports for this post.
+  const removedImage = postResult.data.moderated_image_path;
+  if(removedImage){
+    const {error} = await supabase.storage.from(reviewBucket).remove([removedImage]);
+    if(error){
+      console.error("通報画像の整理エラー:",error);
+      alert("投稿を非公開にしました。画像ファイル自体の削除は確認できませんでした。");
+    }else{
+      alert("投稿を削除しました！");
+    }
+  }else{
+    alert("投稿を削除しました！");
   }
-
-  alert("投稿を削除しました！");
 
   await loadReports();
 }
@@ -647,6 +758,7 @@ async function loadReports() {
 
   /* IDで検索できるようにする */
 
+  const reportReviewUrls = await loadReportReviewUrls(posts);
   const postMap = new Map(
     posts.map(post => [
       String(post.id),
@@ -807,7 +919,7 @@ status.textContent =
                 post.body ?? ""
               )}
             </div>
-${post.image_url ? `
+${(reportReviewUrls.get(post.moderated_image_path) || post.image_url) ? `
 
 <div
   style="
@@ -820,7 +932,7 @@ ${post.image_url ? `
 </div>
 
 <img
-  src="${escapeHtml(post.image_url)}"
+  src="${escapeHtml(reportReviewUrls.get(post.moderated_image_path) || post.image_url)}"
   alt="通報された投稿画像"
   loading="lazy"
   style="
