@@ -1489,6 +1489,33 @@ input,select,textarea,.search-input{background:#0b1b2c!important;color:#f0f5fa!i
 @media(min-width:700px){header{padding-top:32px;padding-bottom:24px}header p{font-size:14px}.container{padding-top:26px}.category{font-size:14px}.region-bar{grid-template-columns:auto auto auto minmax(140px,220px);justify-content:start;gap:10px}.post{padding:24px}.feed-heading h2{font-size:26px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 
+
+.block-settings {
+  border:1px solid #36536d;
+  border-radius:12px;
+  padding:12px;
+  margin:16px 0;
+}
+.block-settings summary { cursor:pointer; font-weight:bold; padding:4px 0; }
+.block-settings [data-block-list] { margin-top:8px; color:#dce6f1; }
+.blocked-user-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.blocked-user-row span { overflow-wrap:anywhere; }
+.blocked-user-row button,.block-profile-button {
+  min-height:44px;
+  padding:8px 12px;
+  color:#ffe1e1;
+  background:#321b23;
+  border:1px solid #ff8f8f;
+  border-radius:8px;
+  cursor:pointer;
+}
+.blocked-user-row button { flex-shrink:0; margin-top:8px; }
+.block-profile-button { width:100%; }
 </style>
 </head>
 
@@ -2046,16 +2073,104 @@ let currentPrefecture =
 "すべて";
 let likedPosts = new Set();
 let currentUser = null;
+let boardRequest = 0;
+let myPageRequest = 0;
+const uuidPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
+async function loadBlockIds(userId){
+  const ids = new Set();
+  if(!userId) return ids;
+
+  const pageSize = 100;
+  for(let offset = 0;; offset += pageSize){
+    const {data, error} = await supabase.from("user_blocks")
+      .select("blocked_id").eq("blocker_id",userId)
+      .order("blocked_id").range(offset,offset + pageSize - 1);
+    if(error) throw error;
+    for(const row of data || []) ids.add(row.blocked_id);
+    if(!data || data.length < pageSize) return ids;
+  }
+}
+
+function filterBlockedAuthors(rows, ids){
+  return (rows || []).filter(row => !ids.has(row.user_id));
+}
+
+function skipBlockedSenders(query, ids){
+  const values = [...ids].filter(id => uuidPattern.test(id));
+  // Keep system notices that have no sender. Chunk filters to bound each expression.
+  for(let i = 0; i < values.length; i += 100){
+    query = query.or("from_user_id.is.null,from_user_id.not.in.(" + values.slice(i,i+100).join(",") + ")");
+  }
+  return query;
+}
+
+async function changeUserBlock(userId, targetId, shouldBlock, button){
+  if(button.disabled || userId === targetId || !uuidPattern.test(targetId)) return false;
+  button.disabled = true;
+  try{
+    const {data, error} = await supabase.auth.getUser();
+    if(error || data.user?.id !== userId) throw new Error("Session changed");
+
+    const table = supabase.from("user_blocks");
+    const {error: saveError} = shouldBlock
+      ? await table.insert({blocker_id:userId, blocked_id:targetId})
+      : await table.delete().eq("blocker_id",userId).eq("blocked_id",targetId);
+    if(saveError && !(shouldBlock && saveError.code === "23505")) throw saveError;
+    return true;
+  }catch(error){
+    console.error("ブロック設定エラー:",error);
+    alert("ブロック設定を保存できませんでした。時間をおいてもう一度お試しください。");
+    return false;
+  }finally{
+    button.disabled = false;
+  }
+}
+
+async function renderBlockSettings(section, userId, ids){
+  if(!ids.size) return;
+  const list = section.querySelector("[data-block-list]");
+  try{
+    const names = new Map();
+    if(ids.size){
+      const values = [...ids];
+      for(let i = 0; i < values.length; i += 100){
+        const {data,error} = await supabase.from("profiles").select("id,nickname")
+          .in("id",values.slice(i,i+100));
+        if(error) console.error("ブロック中のユーザー名を取得できませんでした:",error);
+        for(const profile of data || []) names.set(profile.id,profile.nickname);
+      }
+    }
+
+    if(!section.isConnected) return;
+    list.replaceChildren();
+    for(const id of ids){
+      const row = document.createElement("div");
+      row.className = "blocked-user-row";
+      const name = document.createElement("span");
+      name.textContent = names.get(id) || "名前未設定 (" + id.slice(0,8) + ")";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "解除";
+      button.setAttribute("aria-label",name.textContent + "のブロックを解除");
+      button.addEventListener("click",async () => {
+        if(!confirm(name.textContent + "のブロックを解除しますか？")) return;
+        if(!(await changeUserBlock(userId,id,false,button))) return;
+        await Promise.all([
+          loadPosts(),refreshTopNotice(),
+          section.isConnected ? window.openMyPage(true) : undefined
+        ]);
+      });
+      row.append(name,button);
+      list.append(row);
+    }
+  }catch(error){
+    console.error(error);
+    list.textContent = "一覧を取得できませんでした。マイページを開き直してください。";
+  }
+}
+
 /* =========================
-   ログインユーザー取得
-========================= */
-
-supabase.auth.getUser()
-.then(({ data }) => {
-
-  currentUser = data.user || null;
-
-});/* =========================
    安全処理
 ========================= */
 function officialBadge(userId){
@@ -2219,6 +2334,7 @@ document.getElementById("search").addEventListener("keydown", event => {
 ========================= */
 
 async function loadPosts(){
+const request = ++boardRequest;
 
 /* 現在のログインユーザーを最新状態にする */
 const {
@@ -2226,24 +2342,33 @@ const {
   error: signedInUserError
 } = await supabase.auth.getUser();
 
-if (signedInUserError) {
-  console.error(
-    "ログインユーザー取得エラー:",
-    signedInUserError
-  );
-} else {
-  currentUser = signedInUser || null;
+if(request !== boardRequest) return;
+
+const status = document.getElementById("status");
+const area = document.getElementById("posts");
+if(signedInUserError && signedInUserError.name !== "AuthSessionMissingError"){
+  console.error("ログインユーザー取得エラー:",signedInUserError);
+  area.replaceChildren();
+  status.textContent = "ログイン状態を確認できませんでした。画面を更新してください。";
+  return;
 }
-
-const status =
-document.getElementById("status");
-
-const area =
-document.getElementById("posts");
+currentUser = signedInUser || null;
 
 
 status.textContent =
 "投稿を読み込み中...";
+
+let blockedIds;
+try{
+  blockedIds = await loadBlockIds(signedInUser?.id);
+}catch(error){
+  if(request !== boardRequest) return;
+  console.error("ブロック設定取得エラー:",error);
+  area.replaceChildren();
+  status.textContent = "ブロック設定を読み込めませんでした。画面を更新してください。";
+  return;
+}
+if(request !== boardRequest) return;
 
 
 const {
@@ -2263,6 +2388,8 @@ ascending:false
 }
 );
 
+
+if(request !== boardRequest) return;
 
 if(error){
 
@@ -2289,16 +2416,10 @@ loadPosts.postSnapshot = new Map(
 );
 /* カテゴリー */
 
-let filteredPosts =
-
-currentCategory === "すべて"
-
-? posts
-
-: posts.filter(
-post =>
-post.category === currentCategory
-);
+let filteredPosts = filterBlockedAuthors(posts,blockedIds);
+if(currentCategory !== "すべて"){
+  filteredPosts = filteredPosts.filter(post => post.category === currentCategory);
+}
 /* 都道府県 */
 
 if(currentPrefecture !== "すべて"){
@@ -2379,6 +2500,7 @@ if (currentUser && postIds.length > 0) {
     .eq("user_id", currentUser.id)
     .in("post_id", postIds);
 
+  if(request !== boardRequest) return;
   if (userLikesError) {
     console.error(
       "いいね状態の取得に失敗しました:",
@@ -2415,6 +2537,8 @@ ascending:true
 );
 
 
+if(request !== boardRequest) return;
+
 if(replyError){
 
 console.error(replyError);
@@ -2422,8 +2546,7 @@ console.error(replyError);
 }
 
 
-const replyList =
-replies || [];
+const replyList = filterBlockedAuthors(replies,blockedIds);
 
 // 投稿者・返信者のプロフィール画像を一括取得
 const avatarUserIds = [...new Set(
@@ -2452,6 +2575,8 @@ try{
 }catch(error){
   console.error("プロフィール画像取得エラー:",error);
 }
+
+if(request !== boardRequest) return;
 
 function renderAvatar(userId){
 
@@ -4539,7 +4664,16 @@ supabase.auth.onAuthStateChange(
 
 (event, session) => {
 
-  updateAuthArea();
+  if(event === "SIGNED_OUT" || (event === "SIGNED_IN" && currentUser?.id !== session?.user?.id)){
+    ++boardRequest;
+    ++myPageRequest;
+    currentUser = session?.user || null;
+    document.getElementById("posts").replaceChildren();
+    document.getElementById("mypage-content").replaceChildren();
+    document.getElementById("mypage-modal").style.display = "none";
+    document.getElementById("public-profile")?.close();
+  }
+  setTimeout(updateAuthArea,0);
 
   if (
     event === "SIGNED_IN" ||
@@ -5451,7 +5585,8 @@ function(){
 ========================= */
 
 window.openMyPage =
-async function(){
+async function(showBlockedUsers = false){
+  const request = ++myPageRequest;
 
   /* =========================
      ログイン確認
@@ -5464,6 +5599,7 @@ async function(){
   } =
   await supabase.auth.getUser();
 
+  if(request !== myPageRequest) return;
 
   if(!user){
 
@@ -5500,6 +5636,22 @@ async function(){
   content.innerHTML =
     "読み込み中...";
 
+  let myBlockedIds;
+  try{
+    myBlockedIds = await loadBlockIds(user.id);
+  }catch(error){
+    if(request !== myPageRequest) return;
+    console.error("ブロック設定取得エラー:",error);
+    content.textContent = "ブロック設定を読み込めませんでした。";
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "close";
+    close.textContent = "閉じる";
+    close.onclick = () => { modal.style.display = "none"; };
+    content.append(close);
+    return;
+  }
+  if(request !== myPageRequest) return;
 
   /* =========================
      プロフィール取得
@@ -5633,10 +5785,10 @@ const likedPostIds =
 const {
   data:notifications,
   error:notificationsError
-} = await supabase
+} = await skipBlockedSenders(supabase
   .from("notifications")
   .select("*")
-  .eq("user_id",user.id)
+  .eq("user_id",user.id),myBlockedIds)
   .order("created_at",{ascending:false})
   .limit(30);
 
@@ -5767,7 +5919,7 @@ if(likedPostIds.length > 0){
   }else{
 
     likedPosts =
-      likedPostData || [];
+      filterBlockedAuthors(likedPostData,myBlockedIds);
 
   }
 
@@ -6078,6 +6230,7 @@ const notificationSection = `
      マイページ表示
   ========================= */
 
+  if(request !== myPageRequest) return;
   content.innerHTML = `
 
     <div style="
@@ -6208,6 +6361,10 @@ const notificationSection = `
 
     </div>
 
+<details class="block-settings" id="block-settings" ${showBlockedUsers === true ? "open" : ""}>
+  <summary>ブロックしたユーザー (${myBlockedIds.size})</summary>
+  <div data-block-list>${myBlockedIds.size ? "読み込み中..." : "ブロック中のユーザーはいません。"}</div>
+</details>
 ${notificationSection}
     <!-- =========================
      いいねした投稿
@@ -6257,6 +6414,7 @@ ${postsHtml}
 
   `;
 
+  void renderBlockSettings(content.querySelector("#block-settings"),user.id,myBlockedIds);
 };
 
 /* =========================
@@ -6734,11 +6892,13 @@ async function refreshTopNotice(){
 
     topNoticeButton.hidden = false;
 
-    const { count, error } = await supabase
+    const ids = await loadBlockIds(user.id);
+    if(requestId !== topNoticeRequest) return;
+    const { count, error } = await skipBlockedSenders(supabase
       .from("notifications")
       .select("id", { count:"exact", head:true })
       .eq("user_id", user.id)
-      .eq("is_read", false);
+      .eq("is_read", false),ids);
 
     if(requestId !== topNoticeRequest) return;
 
@@ -6913,7 +7073,7 @@ postImageInput.addEventListener(
 // 他のユーザーのプロフィール表示
 window.openPublicProfile = async function(userId){
 
-  if(!userId || userId === "null" || userId === "undefined"){
+  if(!uuidPattern.test(userId || "")){
     alert("プロフィールがありません");
     return;
   }
@@ -6956,6 +7116,16 @@ window.openPublicProfile = async function(userId){
 
   try{
 
+    const {data: sessionData,error:sessionError} = await supabase.auth.getSession();
+    if(sessionError) throw sessionError;
+    const viewer = sessionData.session?.user;
+    const ids = await loadBlockIds(viewer?.id);
+    if(!modal.open) return;
+    if(ids.has(userId)){
+      content.textContent = "ブロック中のユーザーです。解除はマイページからできます。";
+      return;
+    }
+
     const {data:profile,error} = await supabase
       .from("profiles")
       .select("nickname,prefecture,truck_type,bio,avatar_url")
@@ -6972,6 +7142,7 @@ window.openPublicProfile = async function(userId){
       .limit(30);
 
     if(postError) throw postError;
+    if(!modal.open) return;
 
     const list = posts || [];
 
@@ -7001,6 +7172,7 @@ window.openPublicProfile = async function(userId){
 
       </div>
 
+      ${viewer && viewer.id !== userId ? '<button type="button" class="block-profile-button" data-block-profile>このユーザーをブロック</button>' : ''}
       <h3>最近の投稿</h3>
 
       ${list.map(p=>`
@@ -7018,6 +7190,15 @@ window.openPublicProfile = async function(userId){
         </div>
       `).join("") || "まだ投稿はありません"}
     `;
+
+    const blockButton = content.querySelector("[data-block-profile]");
+    blockButton?.addEventListener("click",async () => {
+      if(!confirm("このユーザーをブロックしますか？\n相手の投稿・返信と相手からの通知は、あなたの画面に表示されなくなります。解除はマイページからできます。")) return;
+      if(!(await changeUserBlock(viewer.id,userId,true,blockButton))) return;
+      document.getElementById("posts").replaceChildren();
+      modal.close();
+      await Promise.all([loadPosts(),refreshTopNotice()]);
+    });
 
     if(profile?.avatar_url){
       try{
