@@ -1,0 +1,352 @@
+name: iPhone simulator smoke test (no deployment)
+on:
+  push:
+    branches: [ios-smoke-test]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Select matching Xcode and iOS simulator
+        run: |
+          sudo xcode-select --switch /Applications/Xcode_26.4.1.app/Contents/Developer
+          xcodebuild -version
+          xcrun simctl list devices available -j > "$RUNNER_TEMP/devices.json"
+          udid=$(python3 -c 'import json,sys; devices=json.load(open(sys.argv[1]))["devices"]; print(next(x["udid"] for k,a in devices.items() if k.endswith(".iOS-26-4") for x in a if x["name"]=="iPhone 17" and x["isAvailable"]))' "$RUNNER_TEMP/devices.json")
+          echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
+      - name: Package the web screens with no real backend
+        run: |
+          mkdir "$RUNNER_TEMP/truckboard-ci"
+          cd "$RUNNER_TEMP/truckboard-ci"
+          cat >package.json <<'JSON'
+          {"name":"truckboard-ios-smoke","private":true,"dependencies":{"@capacitor/core":"8.6.3","@capacitor/ios":"8.6.3"},"devDependencies":{"@capacitor/cli":"8.6.3"}}
+          JSON
+          cat >capacitor.config.json <<'JSON'
+          {
+            "appId": "jp.truckboard.smoketest",
+            "appName": "Truck Board Smoke Test",
+            "webDir": "www"
+          }
+          JSON
+          python3 - <<'PYLOCK'
+          import base64, gzip
+          from pathlib import Path
+          lock = """
+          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
+          """
+          Path("package-lock.json").write_bytes(gzip.decompress(base64.b64decode(lock)))
+          PYLOCK
+          npm ci --ignore-scripts --no-audit --no-fund
+          python3 - "$GITHUB_WORKSPACE" www <<'PYWEB'
+          from pathlib import Path
+          import re
+          import shutil
+          import sys
+
+          source, web = map(Path, sys.argv[1:])
+          web.mkdir(parents=True, exist_ok=True)
+          html = (source / "index.html").read_text()
+          for name, value in (
+              ("SUPABASE_URL", "https://truckboard-smoke.invalid"),
+              ("SUPABASE_KEY", "smoke-test-no-backend"),
+          ):
+              html, changed = re.subn(
+                  r'(const\s+' + name + r'\s*=\s*)"[^"]+";',
+                  lambda match: match[1] + '"' + value + '";',
+                  html,
+              )
+              if changed != 1:
+                  raise SystemExit(f"Expected exactly one {name}; found {changed}")
+          if re.search(r"https?://[a-z0-9.-]*supabase\.co\b", html) or "sb_publishable_" in html:
+              raise SystemExit("Unexpected Supabase configuration remains")
+          (web / "index.html").write_text(html)
+          for name in ("support.html", "privacy.html"):
+              shutil.copyfile(source / name, web / name)
+          PYWEB
+          npx --no-install cap add ios --packagemanager SPM
+          # Use one programmatic scene and a title visibility probe for this test only.
+          python3 - <<'PYSCENE'
+          import plistlib
+          from pathlib import Path
+          p = Path("ios/App/App/Info.plist")
+          cfg = plistlib.loads(p.read_bytes())
+          cfg.pop("UIMainStoryboardFile", None)
+          for scene in cfg["UIApplicationSceneManifest"]["UISceneConfigurations"]["UIWindowSceneSessionRoleApplication"]:
+              scene.pop("UISceneStoryboardFile", None)
+          p.write_bytes(plistlib.dumps(cfg, sort_keys=False))
+          PYSCENE
+          cat >ios/App/App/SceneDelegate.swift <<'SWIFT'
+          import UIKit
+          import WebKit
+          import Capacitor
+
+          final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+              var window: UIWindow?
+
+              func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
+                         options connectionOptions: UIScene.ConnectionOptions) {
+                  guard let windowScene = scene as? UIWindowScene else { return }
+                  let root = SmokeBoardController()
+                  let window = UIWindow(windowScene: windowScene)
+                  window.rootViewController = root
+                  self.window = window
+                  window.makeKeyAndVisible()
+                  SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
+              }
+          }
+
+          final class SmokeBoardController: CAPBridgeViewController {
+              private var didStartProbe = false
+
+              override func viewDidAppear(_ animated: Bool) {
+                  super.viewDidAppear(animated)
+                  guard !didStartProbe else { return }
+                  didStartProbe = true
+                  checkBoard(remaining: 75)
+              }
+
+              private func write(_ name: String, _ body: String) {
+                  guard let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+                  do {
+                      try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true, attributes: nil)
+                      try Data(body.utf8).write(to: dir.appendingPathComponent(name), options: .atomic)
+                  } catch {
+                      NSLog("TruckBoard smoke report write failed: %@", String(describing: error))
+                  }
+              }
+
+              private func checkBoard(remaining: Int) {
+                  let js = """
+                  (() => {
+                    const h = document.querySelector('header h1');
+                    const rect = h?.getBoundingClientRect();
+                    const style = h ? getComputedStyle(h) : null;
+                    const h1 = h?.textContent ?? '';
+                    const shown = Boolean(rect && rect.width > 0 && rect.height > 0 &&
+                      rect.bottom > 0 && rect.top < innerHeight && style &&
+                      style.visibility === 'visible' && style.display !== 'none' &&
+                      Number(style.opacity) !== 0);
+                    return JSON.stringify({
+                      url: location.href, readyState: document.readyState, title: document.title, h1, shown,
+                      ok: h1.includes('全国トラック掲示板') && shown && document.title === '全国トラック掲示板'
+                    });
+                  })()
+                  """
+                  guard let web = self.webView else {
+                      write("smoke-probe.txt", "No WKWebView from Capacitor")
+                      return
+                  }
+                  let size = web.bounds.size
+                  let inWindow = web.window != nil && !web.isHidden && web.alpha > 0 &&
+                      size.width > 0 && size.height > 0
+                  write("smoke-probe.txt", "WKWebView url=\(web.url?.absoluteString ?? "nil") visible=\(inWindow) loading=\(web.isLoading)")
+                  web.evaluateJavaScript(js) { [weak self] value, error in
+                      guard let self else { return }
+                      let data = value as? String ?? ""
+                      let report = "WKWebView url=\(web.url?.absoluteString ?? "nil") visible=\(inWindow) loading=\(web.isLoading)\n" +
+                          data + "\n" + (error?.localizedDescription ?? "")
+                      self.write("smoke-probe.txt", report)
+                      if inWindow && data.contains("\"ok\":true") && data.contains("capacitor://localhost") {
+                          self.write("smoke-ready.txt", report)
+                          NSLog("TruckBoard smoke DOM ready")
+                      } else if remaining > 1 {
+                          DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+                              self?.checkBoard(remaining: remaining - 1)
+                          }
+                      } else {
+                          NSLog("TruckBoard smoke DOM not ready: %@", report)
+                      }
+                  }
+              }
+          }
+          SWIFT
+      - name: Build for the simulator
+        run: |
+          cd "$RUNNER_TEMP/truckboard-ci"
+          xcodebuild -project ios/App/App.xcodeproj -scheme App \
+            -configuration Debug -destination "id=$SIMULATOR_UDID" \
+            -derivedDataPath "$RUNNER_TEMP/truckboard-build" CODE_SIGNING_ALLOWED=NO build
+      - name: Confirm the visible board title and capture the screen
+        run: |
+          APP="$RUNNER_TEMP/truckboard-build/Build/Products/Debug-iphonesimulator/App.app"
+          test -s "$APP/public/index.html"
+          if ! codesign --verify "$APP" >/dev/null 2>&1; then
+            codesign --force --sign - "$APP"
+          fi
+          xcrun simctl bootstatus "$SIMULATOR_UDID" -b
+          xcrun simctl install "$SIMULATOR_UDID" "$APP"
+          xcrun simctl launch "$SIMULATOR_UDID" jp.truckboard.smoketest
+          data=$(xcrun simctl get_app_container "$SIMULATOR_UDID" jp.truckboard.smoketest data)
+          ready="$data/Documents/smoke-ready.txt"
+          for i in {1..45}; do
+            if test -s "$ready"; then break; fi
+            sleep 2
+          done
+          xcrun simctl io "$SIMULATOR_UDID" screenshot "$RUNNER_TEMP/truckboard-iphone.png"
+          if ! test -s "$ready"; then
+            cat "$data/Documents/smoke-probe.txt" 2>/dev/null || true
+            xcrun simctl spawn "$SIMULATOR_UDID" log show --last 3m --predicate 'process == "App"' | tail -n 110 || true
+            echo "::error::The native app launched but the expected heading did not become visible."
+            exit 1
+          fi
+          cat "$ready"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: truckboard-iphone-simulator
+          path: ${{ runner.temp }}/truckboard-iphone.png
+          if-no-files-found: warn
