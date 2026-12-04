@@ -1516,7 +1516,8 @@ input,select,textarea,.search-input{background:#0b1b2c!important;color:#f0f5fa!i
 }
 .blocked-user-row button { flex-shrink:0; margin-top:8px; }
 .block-profile-button { width:100%; }
-.release-links { display:flex; justify-content:center; gap:16px; flex-wrap:wrap; margin:20px 0 6px; }
+.release-links { grid-column:1/-1; min-width:0; display:flex; justify-content:flex-start; align-items:center; gap:2px 16px; flex-wrap:wrap; margin:0; }
+.release-links a { max-width:100%; overflow-wrap:anywhere; }
 .release-links a { color:#dce6f1; text-decoration:underline; font-size:14px; padding:8px 4px; }
 .account-danger { border-top:1px solid #36536d; margin-top:22px; padding-top:12px; }
 .account-danger button, #delete-account-confirm { color:#fff1f1; background:#612433; border:1px solid #ff8f8f; min-height:44px; border-radius:10px; }
@@ -1540,10 +1541,6 @@ input,select,textarea,.search-input{background:#0b1b2c!important;color:#f0f5fa!i
 ドライバー同士で、現場の声をつなごう。
 </p>
 
-<nav class="release-links" aria-label="掲示板のご案内">
-  <a href="./support.html">利用ルール・お問い合わせ</a>
-  <a href="./privacy.html">プライバシーポリシー</a>
-</nav>
 <div id="auth-area" style="margin-top:15px;">
 
 <button
@@ -1564,6 +1561,10 @@ font-size:14px;
 </div>
 
 
+<nav class="release-links" aria-label="掲示板のご案内">
+  <a href="./support.html">利用ルール・お問い合わせ</a>
+  <a href="./privacy.html">プライバシーポリシー</a>
+</nav>
 </header>
 
 
