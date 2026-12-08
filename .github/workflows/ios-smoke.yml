@@ -1,4 +1,4 @@
-name: iPhone simulator board interaction test (no deployment)
+name: iPhone simulator reply notification route test (no deployment)
 on:
   push:
     branches: [ios-smoke-test]
@@ -22,7 +22,7 @@ jobs:
           xcrun simctl list devices available -j > "$RUNNER_TEMP/devices.json"
           udid=$(python3 -c 'import json,sys; devices=json.load(open(sys.argv[1]))["devices"]; print(next(x["udid"] for k,a in devices.items() if k.endswith(".iOS-26-4") for x in a if x["name"]=="iPhone 17" and x["isAvailable"]))' "$RUNNER_TEMP/devices.json")
           echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
-      - name: Package the board and the isolated fixture
+      - name: Package the board and the offline notification fixture
         run: |
           mkdir "$RUNNER_TEMP/truckboard-ci"
           cd "$RUNNER_TEMP/truckboard-ci"
@@ -230,7 +230,7 @@ jobs:
           for name in ("support.html", "privacy.html"):
               shutil.copyfile(source / name, web / name)
           PYWEB
-          cat >fixture.js <<'JSFIXTURE'
+          cat >fixture.js <<'JS_FIXTURE'
           (() => {
             'use strict';
             const email = 'sim-driver@example.test';
@@ -241,9 +241,25 @@ jobs:
             const rid = '33333333-3333-4333-8333-333333333333';
             const now = new Date().toISOString();
             const user = {id:uid,email,aud:'authenticated',role:'authenticated',created_at:now,app_metadata:{},user_metadata:{}};
-            const token = [btoa('{"alg":"HS256","typ":"JWT"}'),btoa(JSON.stringify({sub:uid,exp:Math.floor(Date.now()/1000)+3600,role:"authenticated"})),btoa('synthetic-signature')].map(s=>s.replaceAll('+','-').replaceAll('/','_').replaceAll('=','')).join('.');
+            const token = [btoa('{"alg":"HS256","typ":"JWT"}'),btoa(JSON.stringify({sub:uid,exp:4102444800,role:"authenticated"})),btoa('synthetic-signature')].map(s=>s.replaceAll('+','-').replaceAll('/','_').replaceAll('=','')).join('.');
             const profile = {id:uid,nickname:'テスト運転手',prefecture:'福岡県',avatar_url:null};
             const posts = [], replies = [], rejected = [];
+            const owner = '44444444-4444-4444-8444-444444444444';
+            const blockedUser = '55555555-5555-4555-8555-555555555555';
+            const ids = {warm:'101',cold:'102',blocked:'103',missing:'104',other:'105',retry:'106',sender:'107',wrongType:'108'};
+            const target = {id:'66666666-6666-4666-8666-666666666666', title:'通知から開いたテスト投稿',body:'これは本番に出ない架空の投稿です。',author:'検証用ドライバー',prefecture:'北海道',category:'道路・待機場所',user_id:owner};
+            const blockedPost = {...target,id:'77777777-7777-4777-8777-777777777777',user_id:blockedUser,title:'非表示の投稿'};
+            const targetReplies = [
+              {post_id:target.id,user_id:owner,author:'検証用ドライバー',body:'通知で確認する架空の返信'},
+              {post_id:target.id,user_id:blockedUser,author:'非表示',body:'表示されてはいけない返信'}
+            ];
+            const notices = Object.entries(ids).map(([kind,id])=>({
+              id, user_id:kind==='other'?owner:uid, from_user_id:kind==='sender'?blockedUser:owner,
+              post_id:kind==='blocked'?blockedPost.id:kind==='missing'?'88888888-8888-4888-8888-888888888888':target.id,
+              type:kind==='wrongType'?'like':'reply',is_read:false
+            }));
+            const writes = [];
+            let failNextTarget = false;
             let signInCount = 0;
             function json(x, status=200){return new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json'}});}
             function deny(reason){rejected.push(reason);return json({message:reason,code:'SMOKE_FIXTURE_ERROR'},400);}
@@ -265,9 +281,25 @@ jobs:
               if(path==='/auth/v1/logout' && method==='POST' && hasValidLogin(headers)) return new Response(null,{status:204});
               const table=path.match(/^\/rest\/v1\/([a-z_]+)$/)?.[1];
               if(table==='notifications' && method==='HEAD' && hasValidLogin(headers)) return new Response(null,{status:200,headers:{'content-range':'*/0'}});
+              function selected(column){return url.searchParams.get(column)?.replace(/^eq\./,'');}
+              if(table==='notifications' && method==='PATCH' && hasValidLogin(headers)){
+                const n = notices.find(n=>n.id===selected('id') && n.user_id===selected('user_id') && n.user_id===uid);
+                if(!n || JSON.parse(init.body).is_read!==true) return deny('incorrect notification update');
+                writes.push(n.id);
+                n.is_read = true;
+                return new Response(null,{status:204});
+              }
               if(method==='GET'){
-                if(table==='posts') return json([...posts]);
-                if(table==='replies') return json([...replies]);
+                if(table==='posts') {
+                  if(!selected('id')) return json([...posts]); // exact target deliberately not in the feed
+                  if(!hasValidLogin(headers)) return deny('exact post without session');
+                  if(failNextTarget){failNextTarget=false;return json({message:'synthetic connection failure'},500);}
+                  return json([...posts,target,blockedPost].filter(row=>row.id===selected('id')));
+                }
+                if(table==='replies') return json(selected('post_id')===target.id?targetReplies:[...replies]);
+                if(table==='user_blocks' && hasValidLogin(headers)) return json([{blocked_id:blockedUser}]);
+                if(table==='notifications' && hasValidLogin(headers) && selected('id'))
+                  return json(notices.filter(n=>n.id===selected('id') && n.user_id===uid && selected('user_id')===uid));
                 if(table==='profiles' && hasValidLogin(headers)) return json([profile]);
                 if(['user_blocks','post_likes','notifications'].includes(table) && hasValidLogin(headers)) return json([]);
               }
@@ -285,12 +317,15 @@ jobs:
               }
               return deny('unexpected fixture route '+method+' '+path);
             }
-            window.__truckBoardFixture={email,password,postId:pid,fetch:fetchFixture,read:()=>({signInCount,posts:[...posts],replies:[...replies],rejected:[...rejected]})};
+            window.__truckBoardFixture={email,password,postId:pid,notificationIds:ids,fetch:fetchFixture,
+              failNextTarget:()=>{failNextTarget=true;},
+              read:()=>({signInCount,posts:[...posts],replies:[...replies],rejected:[...rejected],writes:[...writes]})};
           })();
-          JSFIXTURE
-          cat >flow.js <<'JSFLOW'
+          JS_FIXTURE
+          cat >flow.js <<'JS_FLOW'
           (() => {
             'use strict';
+            if(localStorage.getItem('truckboard-notice-warm-done')==='1') return;
             const f=window.__truckBoardFixture;
             const $=selector=>document.querySelector(selector);
             const visible=e=>!!(e && e.getClientRects().length && getComputedStyle(e).visibility==='visible');
@@ -345,8 +380,253 @@ jobs:
               output.step='done';
             })().catch(error=>Object.assign(output,{state:'failed',error:String(error)}));
           })();
-          JSFLOW
-          cat >prepare-fixture.py <<'PYPREP'
+          JS_FLOW
+          cat >route.js <<'JS_ROUTE'
+          (() => {
+            "use strict";
+            const validId = v => typeof v === "string" && /^(?:[0-9]{1,20}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i.test(v);
+            window.installTruckBoardNotificationRoute = ({db, loadBlocked, refreshBadge, closeMyPage}) => {
+              const box = document.getElementById("notification-post");
+              const title = box.querySelector("h2");
+              const body = box.querySelector("[data-body]");
+              const action = box.querySelector("[data-action]");
+              const notice = box.querySelector("[data-notice]");
+              let revision = 0;
+              let signInIntent = null;
+              let activeId = null;
+              let requestOwner = null;
+              box.addEventListener("close", () => {
+                if (box.open) return;
+                revision++;
+                activeId = null;
+                requestOwner = null;
+                body.replaceChildren();
+                action.hidden = true;
+              });
+              const show = (label, state) => {
+                box.dataset.routeState = state;
+                title.textContent = label;
+                body.replaceChildren();
+                notice.textContent = "";
+                action.hidden = true;
+                if (!box.open) {
+                  closeMyPage();
+                  box.showModal();
+                }
+              };
+              const retry = route => {
+                action.textContent = "もう一度読み込む";
+                action.onclick = () => void open(route, true);
+                action.hidden = false;
+              };
+              function add(tag, value, parent = body) {
+                const el = document.createElement(tag);
+                el.textContent = value;
+                parent.append(el);
+                return el;
+              }
+              async function open(route, force = false) {
+                if (!validId(route.id)) return;
+                if (!force && activeId === route.id && box.open) return;
+                signInIntent = null;
+                activeId = route.id;
+                requestOwner = null;
+                const request = ++revision;
+                const current = () => request === revision && box.open;
+                const unavailable = () => show("この投稿は表示できません", "unavailable");
+                show("投稿を読み込み中…", "loading");
+                try {
+                  const session = await db.auth.getSession();
+                  if (session.error) throw session.error;
+                  if (!current()) return;
+                  if (!session.data.session?.user) {
+                    show("投稿を見るにはログインしてください", "sign-in");
+                    action.textContent = "ログインする";
+                    action.onclick = () => {
+                      signInIntent = route;
+                      box.close();
+                      window.openAuthModal();
+                    };
+                    action.hidden = false;
+                    return;
+                  }
+                  const result = await db.auth.getUser();
+                  if (result.error) throw result.error;
+                  const user = result.data.user;
+                  if (!current()) return;
+                  if (!user) return unavailable();
+                  requestOwner = user.id;
+                  const [blocked, n] = await Promise.all([
+                    loadBlocked(user.id),
+                    db.from("notifications").select("id,post_id,user_id,from_user_id,type,is_read")
+                      .eq("id", route.id).eq("user_id", user.id).maybeSingle()
+                  ]);
+                  if (!current()) return;
+                  if (n.error) throw n.error;
+                  const record = n.data;
+                  if (!record || !validId(String(record.post_id)) || blocked.has(record.from_user_id) ||
+                      (route.native && record.type !== "reply")) return unavailable();
+                  const p = await db.from("posts").select("id,user_id,title,body,author,category,prefecture")
+                    .eq("id", String(record.post_id)).maybeSingle();
+                  if (!current()) return;
+                  if (p.error) throw p.error;
+                  if (!p.data || blocked.has(p.data.user_id)) return unavailable();
+                  const replies = await db.from("replies").select("user_id,author,body")
+                    .eq("post_id", String(p.data.id)).order("created_at", {ascending:true}).limit(50);
+                  if (!current()) return;
+                  if (replies.error) throw replies.error;
+                  // A changed account must not receive a result from the previous account.
+                  const finalSession = await db.auth.getSession();
+                  if (!current()) return;
+                  if (finalSession.error) throw finalSession.error;
+                  if (finalSession.data.session?.user?.id !== user.id) return unavailable();
+                  const post = p.data;
+                  show(post.title || "投稿", "open");
+                  add("small", [post.author,post.prefecture,post.category].filter(Boolean).join(" ・ "));
+                  add("p", post.body || "");
+                  add("h3", "返信");
+                  const allowed = (replies.data || []).filter(r => !blocked.has(r.user_id));
+                  if (!allowed.length) add("p", "表示できる返信はありません。");
+                  for (const reply of allowed) {
+                    const card = add("section", "");
+                    add("strong", reply.author || "ナナシの運転手", card);
+                    add("p", reply.body || "", card);
+                  }
+                  if (!record.is_read) {
+                    try {
+                      const ack = await db.from("notifications").update({is_read:true})
+                        .eq("id",route.id).eq("user_id",user.id);
+                      if (ack.error) throw ack.error;
+                      void refreshBadge();
+                    } catch {
+                      if (current()) notice.textContent = "投稿は表示できましたが、通知の既読を保存できませんでした。";
+                    }
+                  }
+                } catch {
+                  if (!current()) return;
+                  show("投稿を読み込めませんでした", "retry");
+                  retry(route);
+                }
+              }
+              db.auth.onAuthStateChange((event, session) => {
+                if (event === "SIGNED_OUT" || (event === "SIGNED_IN" && requestOwner && session?.user?.id !== requestOwner)) {
+                  signInIntent = null;
+                  revision++;
+                  activeId = null;
+                  if (box.open) box.close();
+                } else if (event === "SIGNED_IN" && session?.user && signInIntent) {
+                  const route = signInIntent;
+                  signInIntent = null;
+                  setTimeout(() => void open(route, true), 0);
+                }
+              });
+              window.receiveTruckBoardNotification = id => {
+                if (!validId(id)) return false;
+                void open({id,native:true});
+                return true;
+              };
+              window.openNotificationPost = (_postId,id) => open({id:String(id ?? ""),native:false});
+            };
+          })();
+          JS_ROUTE
+          cat >route-flow.js <<'JS_ROUTE_FLOW'
+          (() => {
+            "use strict";
+            const out = {state:"running",step:"boot",verified:[]};
+            window.__truckBoardNoticeFlow = out;
+            const f = window.__truckBoardFixture;
+            const ids = f.notificationIds;
+            const box = document.getElementById("notification-post");
+            const search = document.getElementById("search");
+            const wait = async cond => {
+              const end = Date.now()+15000;
+              while (Date.now()<end) {
+                if (cond()) return;
+                await new Promise(r => setTimeout(r,70));
+              }
+              throw Error("Timed out: "+out.step+"; state="+box.dataset.routeState+"; errors="+f.read().rejected.join(","));
+            };
+            const check = (cond, message) => { if (!cond) throw Error(message); };
+            const has = value => box.textContent.includes(value);
+            const close = async () => {
+              box.querySelector("form button").click();
+              await new Promise(resolve => setTimeout(resolve,80));
+              check(!box.open,"dialog did not close");
+            };
+            const receive = async (id,state) => {
+              check(window.receiveTruckBoardNotification(id),"route not accepted");
+              await wait(() => box.open && box.dataset.routeState === state);
+            };
+            (async () => {
+              if (localStorage.getItem("truckboard-notice-warm-done")==="1") {
+                out.step="cold-restore";
+                await wait(() => box.open && box.dataset.routeState==="open" && f.read().writes.includes(ids.cold));
+                check(has("通知から開いたテスト投稿") && has("通知で確認する架空の返信"),"wrong cold target");
+                check(f.read().signInCount===0 && f.read().writes.join(",")===ids.cold,"cold launch did not restore the session or read only the intended notice");
+                out.verified.push("cold-restore");
+              } else {
+                await wait(() => window.__truckBoardFlow?.state==="passed" && typeof window.receiveTruckBoardNotification==="function");
+                out.step="filtered-target";
+                search.value="絶対に一致しないテスト文字列";
+                document.querySelector('[data-region=福岡県]').click();
+                document.querySelector('[data-category=求人・仕事募集]').click();
+                document.querySelector(".search-button").click();
+                await wait(() => document.getElementById("status").textContent.includes("0件"));
+                await receive(ids.warm,"open");
+                await wait(() => f.read().writes.includes(ids.warm));
+                check(has("通知から開いたテスト投稿") && has("通知で確認する架空の返信"),"wrong warm target");
+                check(!has("表示されてはいけない返信"),"blocked reply leaked");
+                check(search.value==="絶対に一致しないテスト文字列" &&
+                  document.querySelector('[data-region="福岡県"]').classList.contains("active") &&
+                  document.querySelector('[data-category="求人・仕事募集"]').classList.contains("active") &&
+                  document.getElementById("status").textContent.includes("0件"),"search was changed");
+                window.receiveTruckBoardNotification(ids.warm);
+                await new Promise(resolve => setTimeout(resolve,100));
+                check(f.read().writes.join(",")===ids.warm,"duplicate read");
+                await close();
+                out.verified.push("filtered-target","blocked-reply","one-read");
+                for (const key of ["blocked","missing","other","sender","wrongType"]) {
+                  out.step=key;
+                  await receive(ids[key],"unavailable");
+                  check(has("この投稿は表示できません") && !has("非表示の投稿") && f.read().writes.join(",")===ids.warm,"unavailable target leaked or was marked read");
+                  await close();
+                }
+                out.verified.push("unavailable-targets");
+                out.step="retry";
+                f.failNextTarget();
+                await receive(ids.retry,"retry");
+                box.querySelector("[data-action]").click();
+                await wait(() => box.dataset.routeState==="open" && f.read().writes.includes(ids.retry));
+                check(f.read().writes.join(",")===[ids.warm,ids.retry].join(","),"unexpected read");
+                out.verified.push("retry");
+                localStorage.setItem("truckboard-notice-warm-done","1");
+              }
+              check(!f.read().rejected.length,f.read().rejected.join(","));
+              out.state="passed";
+              out.step="done";
+            })().catch(e => {out.state="failed";out.error=String(e);});
+          })();
+          JS_ROUTE_FLOW
+          cat >modal.html <<'HTML_MODAL'
+          <style>
+          #notification-post{box-sizing:border-box;width:min(calc(100% - 28px),580px);max-height:85vh;overflow:auto;background:#102335;color:#fff;border:1px solid #54708d;border-radius:16px;padding:20px}
+          #notification-post::backdrop{background:rgba(4,14,23,.78)}
+          #notification-post h2{overflow-wrap:anywhere;color:#fff;margin:14px 0}
+          #notification-post p{white-space:pre-wrap;overflow-wrap:anywhere}
+          #notification-post section{border-block-start:1px solid #54708d;padding:12px 0}
+          #notification-post small{color:#b6cad9}
+          #notification-post button{padding:10px 14px;border:1px solid #f8bd38;border-radius:8px;background:#192f45;color:#fff}
+          #notification-post button[hidden]{display:none}
+          </style>
+          <dialog id="notification-post" aria-labelledby="notification-post-title">
+            <form method="dialog"><button type="submit">閉じる</button></form>
+            <h2 id="notification-post-title"></h2>
+            <div data-body></div>
+            <p role="status" data-notice></p>
+            <button type="button" data-action hidden></button>
+          </dialog>
+          HTML_MODAL
+          cat >prepare.py <<'PY_PREP'
           from pathlib import Path
           import re,shutil,sys
           web,sources,client=map(Path,sys.argv[1:])
@@ -370,8 +650,21 @@ jobs:
           shutil.copyfile(client,web/"supabase-fixture-client.js")
           shutil.copyfile(sources/"fixture.js",web/"board-test-fixture.js")
           shutil.copyfile(sources/"flow.js",web/"board-test-flow.js")
-          PYPREP
-          python3 prepare-fixture.py www . node_modules/@supabase/supabase-js/dist/umd/supabase.js
+          s=page.read_text()
+          s=s.replace('<script src="./board-test-fixture.js"></script>','<script src="./board-test-fixture.js"></script>\n<script src="./notification-route.js"></script>',1)
+          install='''window.installTruckBoardNotificationRoute({
+            db:supabase, loadBlocked:loadBlockIds, refreshBadge:refreshTopNotice,
+            closeMyPage:()=>{document.getElementById("mypage-modal").style.display="none";}
+          });'''
+          assert s.count('const originalOpenNotificationPost =')==1
+          s=s.replace('const originalOpenNotificationPost =',install+'\nconst originalOpenNotificationPost =',1)
+          assert s.count('</body>')==1
+          s=s.replace('</body>', (sources/"modal.html").read_text()+'\n<script src="./board-test-notices.js" defer></script>\n</body>')
+          page.write_text(s)
+          shutil.copyfile(sources/"route.js",web/"notification-route.js")
+          shutil.copyfile(sources/"route-flow.js",web/"board-test-notices.js")
+          PY_PREP
+          python3 prepare.py www . node_modules/@supabase/supabase-js/dist/umd/supabase.js
           npx --no-install cap add ios --packagemanager SPM
           # Use one programmatic scene and a title visibility probe for this test only.
           python3 - <<'PYSCENE'
@@ -388,6 +681,7 @@ jobs:
           import UIKit
           import WebKit
           import Capacitor
+          import UserNotifications
 
           final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
               var window: UIWindow?
@@ -399,6 +693,16 @@ jobs:
                   let window = UIWindow(windowScene: windowScene)
                   window.rootViewController = root
                   self.window = window
+                  BoardNoticeBridge.shared.root = root
+                  if let response = connectionOptions.notificationResponse,
+                     let id = BoardNoticeBridge.replyID(from: response) {
+                      BoardNoticeBridge.shared.enqueue(id)
+                  }
+                  #if DEBUG
+                  if let id = ProcessInfo.processInfo.environment["TRUCKBOARD_TEST_NOTICE"] {
+                      BoardNoticeBridge.shared.enqueue(id)
+                  }
+                  #endif
                   window.makeKeyAndVisible()
                   SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
               }
@@ -411,7 +715,8 @@ jobs:
                   super.viewDidAppear(animated)
                   guard !didStartProbe else { return }
                   didStartProbe = true
-                  checkBoard(remaining: 75)
+                  BoardNoticeBridge.shared.flush()
+                  checkBoard(remaining: 100)
               }
 
               private func write(_ name: String, _ body: String) {
@@ -438,9 +743,12 @@ jobs:
                     return JSON.stringify({
                       url: location.href, readyState: document.readyState, title: document.title, h1, shown,
                       flow: window.__truckBoardFlow ?? null,
-                      ok: h1.includes('全国トラック掲示板') && shown && document.title === '全国トラック掲示板' &&
-                        window.__truckBoardFlow?.state === 'passed' &&
-                        window.__truckBoardFlow?.verified.join(',') === 'login,post,reply'
+                      notices: window.__truckBoardNoticeFlow ?? null,
+                      ok: document.title === '全国トラック掲示板' &&
+                        window.__truckBoardNoticeFlow?.state === 'passed' &&
+                        (window.__truckBoardNoticeFlow?.verified.join(',') === 'cold-restore' ||
+                         (shown && window.__truckBoardFlow?.state === 'passed' &&
+                          window.__truckBoardFlow?.verified.join(',') === 'login,post,reply'))
                     });
                   })()
                   """
@@ -471,14 +779,91 @@ jobs:
                   }
               }
           }
+
+          @MainActor
+          final class BoardNoticeBridge {
+              static let shared = BoardNoticeBridge()
+              weak var root: SmokeBoardController?
+              private var pendingID: String?
+              private var scheduled = false
+              private var remaining = 0
+
+              static nonisolated func replyID(from response: UNNotificationResponse) -> String? {
+                  guard response.actionIdentifier == UNNotificationDefaultActionIdentifier else { return nil }
+                  let info = response.notification.request.content.userInfo
+                  guard info["type"] as? String == "reply" else { return nil }
+                  return info["notification_id"] as? String
+              }
+
+              func enqueue(_ id: String) {
+                  let pattern = "^(?:[0-9]{1,20}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$"
+                  guard id.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil else { return }
+                  pendingID = id
+                  remaining = 160
+                  flush()
+              }
+
+              func flush() {
+                  guard !scheduled, let id = pendingID, let web = root?.webView else { return }
+                  scheduled = true
+                  if web.url?.scheme == "capacitor", web.url?.host == "localhost" {
+                      // The accepted alphabet above cannot escape a single-quoted JS string.
+                      web.evaluateJavaScript("window.receiveTruckBoardNotification?.('" + id + "') === true") { value, _ in
+                          self.completed(id: id, accepted: (value as? Bool) == true)
+                      }
+                  } else {
+                      completed(id: id, accepted: false)
+                  }
+              }
+
+              private func completed(id: String, accepted: Bool) {
+                  if accepted, pendingID == id {
+                      pendingID = nil
+                      scheduled = false
+                      return
+                  }
+                  remaining -= 1
+                  guard remaining > 0 else {
+                      scheduled = false
+                      NSLog("TruckBoard notification route unavailable")
+                      return
+                  }
+                  DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                      self.scheduled = false
+                      self.flush()
+                  }
+              }
+          }
           SWIFT
+          python3 - <<'PYAPPDELEGATE'
+          from pathlib import Path
+          p = Path("ios/App/App/AppDelegate.swift")
+          s = p.read_text()
+          s = s.replace("import Capacitor", "import Capacitor\nimport UserNotifications", 1)
+          sig = "        // Override point for customization after application launch."
+          assert s.count(sig) == 1
+          s = s.replace(sig, "        UNUserNotificationCenter.current().delegate = self", 1)
+          s += '''
+          extension AppDelegate: UNUserNotificationCenterDelegate {
+              nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
+                  didReceive response: UNNotificationResponse,
+                  withCompletionHandler completionHandler: @escaping () -> Void) {
+                  if let id = BoardNoticeBridge.replyID(from: response) {
+                      DispatchQueue.main.async { BoardNoticeBridge.shared.enqueue(id) }
+                  }
+                  completionHandler()
+              }
+          }
+          '''
+          p.write_text(s)
+          PYAPPDELEGATE
       - name: Build for the simulator
         run: |
           cd "$RUNNER_TEMP/truckboard-ci"
           xcodebuild -project ios/App/App.xcodeproj -scheme App \
             -configuration Debug -destination "id=$SIMULATOR_UDID" \
             -derivedDataPath "$RUNNER_TEMP/truckboard-build" CODE_SIGNING_ALLOWED=NO build
-      - name: Verify login, post and reply; capture the screen
+      - name: Verify basic actions, filtered target and cold-launch notification route
         run: |
           APP="$RUNNER_TEMP/truckboard-build/Build/Products/Debug-iphonesimulator/App.app"
           test -s "$APP/public/index.html"
@@ -487,24 +872,47 @@ jobs:
           fi
           xcrun simctl bootstatus "$SIMULATOR_UDID" -b
           xcrun simctl install "$SIMULATOR_UDID" "$APP"
-          xcrun simctl launch "$SIMULATOR_UDID" jp.truckboard.smoketest
-          data=$(xcrun simctl get_app_container "$SIMULATOR_UDID" jp.truckboard.smoketest data)
+          bundle=jp.truckboard.smoketest
+          data=$(xcrun simctl get_app_container "$SIMULATOR_UDID" "$bundle" data)
           ready="$data/Documents/smoke-ready.txt"
-          for i in {1..45}; do
-            if test -s "$ready"; then break; fi
-            sleep 2
-          done
-          xcrun simctl io "$SIMULATOR_UDID" screenshot "$RUNNER_TEMP/truckboard-iphone.png"
-          if ! test -s "$ready"; then
-            cat "$data/Documents/smoke-probe.txt" 2>/dev/null || true
-            xcrun simctl spawn "$SIMULATOR_UDID" log show --last 3m --predicate 'process == "App"' | tail -n 110 || true
-            echo "::error::The iPhone simulator did not pass login, post and reply using the offline fixture."
-            exit 1
-          fi
-          cat "$ready"
+          probe="$data/Documents/smoke-probe.txt"
+          check_route() {
+            local phase="$1"
+            for i in {1..52}; do
+              if test -s "$ready"; then break; fi
+              sleep 2
+            done
+            xcrun simctl io "$SIMULATOR_UDID" screenshot "$RUNNER_TEMP/truckboard-notice-$phase.png"
+            if ! test -s "$ready"; then
+              cat "$probe" 2>/dev/null || true
+              echo "::error::Offline notification route did not pass ($phase)."
+              return 1
+            fi
+            cat "$ready"
+            python3 - "$ready" "$phase" <<'PYRESULT'
+          import json, sys
+          from pathlib import Path
+          rows=Path(sys.argv[1]).read_text().splitlines()
+          r=json.loads(rows[1])
+          assert r["url"].startswith("capacitor://localhost") and r["ok"] is True
+          n=r["notices"]
+          assert n["state"]=="passed"
+          if sys.argv[2]=="warm":
+              assert r["flow"]["verified"]==["login","post","reply"]
+              assert n["verified"]==["filtered-target","blocked-reply","one-read","unavailable-targets","retry"]
+          else:
+              assert n["verified"]==["cold-restore"]
+          PYRESULT
+          }
+          xcrun simctl launch "$SIMULATOR_UDID" "$bundle"
+          check_route warm
+          xcrun simctl terminate "$SIMULATOR_UDID" "$bundle"
+          rm -f "$ready" "$probe"
+          SIMCTL_CHILD_TRUCKBOARD_TEST_NOTICE=102 xcrun simctl launch "$SIMULATOR_UDID" "$bundle"
+          check_route cold
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: truckboard-iphone-interaction-test
-          path: ${{ runner.temp }}/truckboard-iphone.png
+          name: truckboard-iphone-notification-test
+          path: ${{ runner.temp }}/truckboard-notice-*.png
           if-no-files-found: warn
