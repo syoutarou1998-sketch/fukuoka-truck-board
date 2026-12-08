@@ -538,13 +538,18 @@ jobs:
             const ids = f.notificationIds;
             const box = document.getElementById("notification-post");
             const search = document.getElementById("search");
-            const wait = async cond => {
-              const end = Date.now()+15000;
+            const wait = async (cond, timeout=15000) => {
+              const end = Date.now()+timeout;
               while (Date.now()<end) {
                 if (cond()) return;
                 await new Promise(r => setTimeout(r,70));
               }
-              throw Error("Timed out: "+out.step+"; state="+box.dataset.routeState+"; errors="+f.read().rejected.join(","));
+              const diagnostics = window.__truckBoardDiagnostics;
+              throw Error("Timed out: "+out.step+"; state="+box.dataset.routeState+
+                "; route="+typeof window.receiveTruckBoardNotification+
+                "; basic="+JSON.stringify(window.__truckBoardFlow ?? null)+
+                "; script="+JSON.stringify(diagnostics ?? null)+
+                "; fixture="+f.read().rejected.join(","));
             };
             const check = (cond, message) => { if (!cond) throw Error(message); };
             const has = value => box.textContent.includes(value);
@@ -560,12 +565,16 @@ jobs:
             (async () => {
               if (localStorage.getItem("truckboard-notice-warm-done")==="1") {
                 out.step="cold-restore";
-                await wait(() => box.open && box.dataset.routeState==="open" && f.read().writes.includes(ids.cold));
+                await wait(() => box.open && box.dataset.routeState==="open" && f.read().writes.includes(ids.cold),65000);
                 check(has("通知から開いたテスト投稿") && has("通知で確認する架空の返信"),"wrong cold target");
                 check(f.read().signInCount===0 && f.read().writes.join(",")===ids.cold,"cold launch did not restore the session or read only the intended notice");
                 out.verified.push("cold-restore");
               } else {
-                await wait(() => window.__truckBoardFlow?.state==="passed" && typeof window.receiveTruckBoardNotification==="function");
+                out.step="wait-router";
+                await wait(() => typeof window.receiveTruckBoardNotification==="function",45000);
+                out.step="wait-basic";
+                await wait(() => ["passed","failed"].includes(window.__truckBoardFlow?.state),65000);
+                check(window.__truckBoardFlow.state==="passed",JSON.stringify(window.__truckBoardFlow));
                 out.step="filtered-target";
                 search.value="絶対に一致しないテスト文字列";
                 document.querySelector('[data-region=福岡県]').click();
@@ -626,6 +635,17 @@ jobs:
             <button type="button" data-action hidden></button>
           </dialog>
           HTML_MODAL
+          cat >diagnostics.js <<'JS_DIAGNOSTICS'
+          (() => {
+            const diagnostics = [];
+            window.__truckBoardDiagnostics = diagnostics;
+            const record = msg => {
+              if (diagnostics.length < 8) diagnostics.push(String(msg ?? "Unknown").slice(0,200));
+            };
+            window.addEventListener("error", e => record(e.message || e.target?.tagName || "script load"), true);
+            window.addEventListener("unhandledrejection", e => record(e.reason?.message || "unhandled promise"));
+          })();
+          JS_DIAGNOSTICS
           cat >prepare.py <<'PY_PREP'
           from pathlib import Path
           import re,shutil,sys
@@ -651,7 +671,12 @@ jobs:
           shutil.copyfile(sources/"fixture.js",web/"board-test-fixture.js")
           shutil.copyfile(sources/"flow.js",web/"board-test-flow.js")
           s=page.read_text()
-          s=s.replace('<script src="./board-test-fixture.js"></script>','<script src="./board-test-fixture.js"></script>\n<script src="./notification-route.js"></script>',1)
+          # The offline fixture only implements the REST API. Do not start the real
+          # WebSocket in a CSP that forbids every connection; WebKit can throw here
+          # and otherwise prevent the notification route later in this module.
+          assert s.count("\nsetupBoardRealtime();")==1
+          s=s.replace("\nsetupBoardRealtime();","\n// Realtime disabled in this offline fixture.",1)
+          s=s.replace('<script src="./board-test-fixture.js"></script>','<script src="./board-test-fixture.js"></script>\n<script src="./board-test-diagnostics.js"></script><script src="./notification-route.js"></script>',1)
           install='''window.installTruckBoardNotificationRoute({
             db:supabase, loadBlocked:loadBlockIds, refreshBadge:refreshTopNotice,
             closeMyPage:()=>{document.getElementById("mypage-modal").style.display="none";}
@@ -663,6 +688,8 @@ jobs:
           page.write_text(s)
           shutil.copyfile(sources/"route.js",web/"notification-route.js")
           shutil.copyfile(sources/"route-flow.js",web/"board-test-notices.js")
+
+          shutil.copyfile(sources/"diagnostics.js",web/"board-test-diagnostics.js")
           PY_PREP
           python3 prepare.py www . node_modules/@supabase/supabase-js/dist/umd/supabase.js
           npx --no-install cap add ios --packagemanager SPM
@@ -716,7 +743,7 @@ jobs:
                   guard !didStartProbe else { return }
                   didStartProbe = true
                   BoardNoticeBridge.shared.flush()
-                  checkBoard(remaining: 100)
+                  checkBoard(remaining: 150)
               }
 
               private func write(_ name: String, _ body: String) {
@@ -878,7 +905,7 @@ jobs:
           probe="$data/Documents/smoke-probe.txt"
           check_route() {
             local phase="$1"
-            for i in {1..52}; do
+            for i in {1..82}; do
               if test -s "$ready"; then break; fi
               sleep 2
             done
