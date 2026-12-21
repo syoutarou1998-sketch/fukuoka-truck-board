@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wSvVJ/dUmDDop0XGJ+u88S/L197d22we9XXwhBYRLYE='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>メール確認のご案内｜全国トラック掲示板</title>
+<style>body{margin:2rem auto;padding:0 1.2rem;max-width:36rem;background:#0b1926;color:#edf5fd;font:1rem/1.7 system-ui}h1{font-size:1.5rem}main{border:1px solid #53708e;border-radius:1rem;padding:1rem;background:#14283a}</style></head>
+<body><main><h1>メール確認のご案内</h1><p id="guidance">この画面を閉じて、元の掲示板アプリまたはWeb版に戻り、登録したメールアドレスとパスワードでログインしてください。</p></main>
+<script>(()=>{
+  const u = new URL(location.href);
+  const fragment = new URLSearchParams(u.hash.slice(1));
+  const flagged = u.searchParams.has('error') || u.searchParams.has('error_code') ||
+    fragment.has('error') || fragment.has('error_code');
+  history.replaceState(null, '', u.pathname);
+  if (flagged) document.getElementById('guidance').textContent =
+    'メールの確認を完了できませんでした。すでに確認済みなら元の掲示板でログインしてください。ログインできない場合は新しい確認メールを使ってください。';
+})();</script></body></html>
