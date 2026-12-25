@@ -1,0 +1,1 @@
+export const config=Object.freeze({url:"https://gelqbvezptygrptiucdj.supabase.co", key:"sb_publishable_VKmJ_OaJ3EugmpbJ8udtlA_gPrYVLAG", redirectTo:'https://syoutarou1998-sketch.github.io/fukuoka-truck-board/qa/auth/recovery-reset.html'});

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://gelqbvezptygrptiucdj.supabase.co; base-uri 'none'; form-action 'none'">
+<title>パスワードの再設定｜全国トラック掲示板</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:28px 18px;background:#0b1926;color:#eef4fc;font:16px/1.65 system-ui}main{max-width:32rem;margin:auto}h1{font-size:1.6rem}form{padding:18px;border:1px solid #49617a;border-radius:14px;margin:14px 0;background:#14283a}h2{font-size:1.08rem;margin-top:0}label{display:block;margin:10px 0}input,button{display:block;width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid #58718d}input{background:#0b1926;color:white}button{margin-top:14px;background:#ffd269;color:#142234;font-weight:700}button:disabled{opacity:.55}a{color:#cde6ff}#status{min-height:1.5em}small{color:#c3d5e6}
+</style></head><body><main>
+<small>全国トラック掲示板（テスト専用）</small><h1>パスワードの再設定</h1>
+<form id="request"><h2>再設定コードを受け取る</h2><label>メールアドレス<input id="address" type="email" autocomplete="email" required></label><button type="submit" disabled>コードを送る</button></form>
+<p id="notice" role="status"></p>
+<form id="change"><h2>メールが届いたら</h2><label>メールアドレス<input id="confirm-address" type="email" autocomplete="email" required></label>
+<label>メールのコード<input id="token" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required></label>
+<label>新しいパスワード（12文字以上）<input id="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+<label>新しいパスワード（確認）<input id="again" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+<button type="submit" disabled>パスワードを変更</button></form><p id="status" role="status"></p>
+<noscript>パスワードを再設定するにはJavaScriptを有効にしてください。</noscript>
+<p>設定できたら、元の掲示板アプリまたはWeb版からログインし直してください。</p>
+</main><script src="./recovery-vendor.js"></script><script type="module" src="./recovery-reset.mjs"></script></body></html>
