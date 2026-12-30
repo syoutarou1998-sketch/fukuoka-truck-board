@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://gelqbvezptygrptiucdj.supabase.co; connect-src 'self' https://gelqbvezptygrptiucdj.supabase.co wss://gelqbvezptygrptiucdj.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>トラヨリ 管理画面（テスト専用）</title>
+
+<link rel="stylesheet" href="./operator-admin.css">
+
+</head>
+
+<body>
+
+<header>
+  <div class="brand">TRAYORI <span>運営管理</span></div><div class="stage-badge">テスト専用・本番未接続</div>
+</header>
+
+<main>
+
+<section id="loginArea" class="card">
+
+  <h2>🔐 管理者ログイン</h2>
+  <p>テストサーバー専用です。本番のアカウントや画像は使用しないでください。</p>
+
+  <input
+    id="email"
+    type="email"
+    aria-label="メールアドレス" autocomplete="username" placeholder="メールアドレス"
+  >
+
+  <input
+    id="password"
+    type="password"
+    aria-label="パスワード" autocomplete="current-password" placeholder="パスワード"
+  >
+
+  <button class="login" id="loginButton">
+    ログイン
+  </button>
+
+  <div id="loginError" class="error"></div>
+
+</section>
+
+
+<section id="adminArea" class="hidden">
+
+  <div class="card operator">
+  <div><h2>対応ダッシュボード</h2><div id="adminEmail"></div></div>
+  <button class="logout" id="logoutButton">ログアウト</button>
+  </div>
+  <nav class="overview" aria-label="対応件数">
+    <a href="#image-section"><span>画像付き投稿</span><strong id="count-images">…</strong><small>確認待ち</small></a>
+    <a href="#avatar-section"><span>プロフィール</span><strong id="count-avatars">…</strong><small>確認待ち</small></a>
+    <a href="#report-section"><span>通報</span><strong id="count-reports">…</strong><small>未対応</small></a>
+  </nav>
+  <button class="wide" id="all-refresh">すべて更新</button>
+  <p class="notice">公開前には写真・ナンバー・伝票・個人情報などを確認してください。判断が難しい場合は保留。</p>
+    <section class="card" aria-labelledby="board-image-review-heading" id="image-section">
+      <h2 id="board-image-review-heading">画像付き投稿の確認</h2>
+      <p>先に本文、次に画像を確認し、問題のない投稿だけ公開してください。</p>
+      <button type="button" id="board-image-review-refresh">確認待ちを更新</button>
+      <p id="image-hint" class="notice"></p><div id="board-image-review-list" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-labelledby="board-avatar-review-heading" id="avatar-section">
+      <h2 id="board-avatar-review-heading">プロフィール写真の確認</h2>
+      <p>新しい写真だけを確認します。却下しても現在の写真は残ります。</p>
+      <button type="button" id="board-avatar-review-refresh">プロフィール写真の確認待ちを更新</button>
+      <p id="avatar-hint" class="notice"></p><div id="board-avatar-review-list" aria-live="polite"></div>
+    </section>
+  <section class="card" id="report-section">
+    <h2>通報の対応</h2>
+    <button type="button" id="report-refresh">通報を更新</button>
+    <div id="status" aria-live="polite">読み込み中...</div>
+    <div id="reports"></div>
+  </section>
+</section>
+
+</main>
+
+
+<script src="./operator-vendor.js"></script>
+<script type="module" src="./operator-admin.js"></script>
+
+</body>
+</html>
