@@ -5575,6 +5575,98 @@ function(){
    マイページ
 ========================= */
 
+
+const noticePageSize = 30;
+const noticeIdPattern = /^(?:[0-9]{1,20}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i;
+function visibleNotices(userId, blockedIds, columns, options){
+  return skipBlockedSenders(supabase.from("notifications")
+    .select(columns, options).eq("user_id", userId), blockedIds);
+}
+function countUnreadNotices(userId, blockedIds){
+  return visibleNotices(userId, blockedIds, "id", {count:"exact", head:true}).eq("is_read",false);
+}
+function noticePage(userId, blockedIds, cursor){
+  let q=visibleNotices(userId,blockedIds,"id,post_id,created_at,is_read,message")
+    .order("created_at",{ascending:false,nullsFirst:false}).order("id",{ascending:false});
+  // Keyset pagination: newly arriving notices cannot shift the next page.
+  if(cursor){
+    const id=String(cursor.id);
+    if(!noticeIdPattern.test(id)) throw new Error("Invalid notification cursor");
+    if(cursor.created_at == null) q=q.is("created_at",null).lt("id",id);
+    else{
+      const date=String(cursor.created_at);
+      if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(date))
+        throw new Error("Invalid notification timestamp");
+      q=q.or("created_at.lt."+date+",and(created_at.eq."+date+",id.lt."+id+"),created_at.is.null");
+    }
+  }
+  return q.limit(noticePageSize+1);
+}
+function bindNoticeList(content,userId,blockedIds,request){
+  const list=content.querySelector("#notice-list");
+  const more=content.querySelector("#more-notices");
+  const current=()=>request===myPageRequest && list.isConnected &&
+    document.getElementById("mypage-modal").style.display==="block";
+  let cursor=null, loading=false, done=false;
+  const seen=new Set();
+  function card(n){
+    const btn=document.createElement("button");
+    btn.type="button"; btn.dataset.noticeId=String(n.id);
+    btn.style.cssText="display:block;width:100%;text-align:left;background:"+
+      (n.is_read?"#0b1929":"#152b40")+";border:1px solid #152b40;border-radius:12px;padding:14px;margin-top:10px;cursor:pointer;color:#dce6f1";
+    btn.dataset.read=String(!!n.is_read);
+    if(!n.is_read){
+      const mark=document.createElement("div");
+      mark.style.cssText="color:#f8bd38;font-size:11px;font-weight:bold;margin-bottom:5px";
+      mark.textContent="● 未読"; btn.append(mark);
+    }
+    const msg=document.createElement("div");msg.style.cssText="font-size:14px;font-weight:bold;overflow-wrap:anywhere";
+    msg.textContent=n.message||"通知があります";btn.append(msg);
+    const date=document.createElement("div");date.style.cssText="color:#9aafc4;font-size:11px;margin-top:7px";
+    date.textContent=n.created_at?formatDate(n.created_at):"";btn.append(date);
+    btn.onclick=()=>{ if(current()) void window.openNotificationPost(n.post_id==null?"":String(n.post_id),String(n.id)); };
+    return btn;
+  }
+  async function load(){
+    if(loading||done||!current())return;
+    loading=true;more.disabled=true;more.textContent="読み込み中…";
+    try{
+      const {data,error}=await noticePage(userId,blockedIds,cursor);
+      if(!current())return;
+      if(error || !Array.isArray(data))throw error||new Error("Missing notification page");
+      const rows=data.slice(0,noticePageSize);
+      if(!cursor)list.replaceChildren();
+      for(const n of rows){
+        const id=String(n.id);if(seen.has(id))continue;
+        list.append(card(n));seen.add(id);
+      }
+      if(rows.length)cursor=rows[rows.length-1];
+      done=data.length<=noticePageSize;
+      if(done){more.hidden=true;if(!seen.size)list.textContent="🔔 通知はありません。";}
+      else more.textContent="以前の通知を表示";
+    }catch(error){
+      if(!current())return;
+      console.error("通知一覧の取得エラー:",error);
+      if(!seen.size)list.textContent="通知を読み込めませんでした。";
+      more.textContent="通知の読み込み失敗・再試行";
+    }finally{
+      loading=false;
+      if(current())more.disabled=false;
+    }
+  }
+  more.onclick=()=>void load();
+  content.querySelector("#retry-notice-count").onclick=()=>void refreshTopNotice();
+  void load();
+  void refreshTopNotice();
+}
+function setMyPageNoticeCount(userId,count){
+  const heading=document.getElementById("notice-count");
+  if(!heading||heading.dataset.userId!==userId)return;
+  heading.textContent=count===null?"🔔 通知（件数取得失敗）":count>0?"🔔 通知 ("+count+")":"🔔 通知";
+  const retry=document.getElementById("retry-notice-count");
+  if(retry)retry.hidden=count!==null;
+}
+
 window.openMyPage =
 async function(showBlockedUsers = false){
   const request = ++myPageRequest;
@@ -5634,6 +5726,10 @@ async function(showBlockedUsers = false){
     if(request !== myPageRequest) return;
     console.error("ブロック設定取得エラー:",error);
     content.textContent = "ブロック設定を読み込めませんでした。";
+    const retry = document.createElement("button");
+    retry.type = "button"; retry.className = "close"; retry.textContent = "もう一度読み込む";
+    retry.onclick = () => void window.openMyPage(showBlockedUsers);
+    content.append(retry);
     const close = document.createElement("button");
     close.type = "button";
     close.className = "close";
@@ -5769,120 +5865,6 @@ if(likedRowsError){
 const likedPostIds =
   (likedRows || [])
     .map(item => item.post_id);
-/* =========================
-   通知取得
-========================= */
-
-const {
-  data:notifications,
-  error:notificationsError
-} = await skipBlockedSenders(supabase
-  .from("notifications")
-  .select("*")
-  .eq("user_id",user.id),myBlockedIds)
-  .order("created_at",{ascending:false})
-  .limit(30);
-
-if(notificationsError){
-
-  console.error(
-    "通知取得エラー:",
-    notificationsError
-  );
-
-  content.textContent =
-    "通知の読み込みに失敗しました。";
-
-  alert(
-    "通知の読み込みエラー\n" +
-    "コード: " + (notificationsError.code || "なし") +
-    "\n内容: " + notificationsError.message
-  );
-
-  return;
-
-}
-
-
-
-
-/* =========================
-   通知一覧
-========================= */
-
-let notificationsHtml = "";
-
-const unreadNotificationCount =
-  (notifications || []).filter(
-    notification => !notification.is_read
-  ).length;
-
-if(!notifications || notifications.length === 0){
-
-  notificationsHtml = `
-    <div style="
-      padding:15px;
-      color:#9aafc4;
-      text-align:center;
-    ">
-      🔔 通知はありません。
-    </div>
-  `;
-
-}else{
-
-  notificationsHtml =
-    notifications.map(notification => `
-
-      
-      <div
-        onclick="openNotificationPost('${notification.post_id || ""}','${notification.id}')"
-        style="
-          background:${notification.is_read ? "#0b1929" : "#152b40"};
-          border:1px solid #152b40;
-          border-radius:12px;
-          padding:14px;
-          margin-top:10px;
-          cursor:pointer;
-        ">
-
-${!notification.is_read ? `
-  <div style="
-    color:#f8bd38;
-    font-size:11px;
-    font-weight:bold;
-    margin-bottom:5px;
-  ">
-    ● 未読
-  </div>
-` : ""}
-        <div style="
-          color:#dce6f1;
-          font-size:14px;
-          font-weight:bold;
-        ">
-          ${escapeHtml(
-            notification.message ||
-            "通知があります"
-          )}
-        </div>
-
-        <div style="
-          color:#9aafc4;
-          font-size:11px;
-          margin-top:7px;
-        ">
-          ${formatDate(
-            notification.created_at
-          )}
-        </div>
-
-      </div>
-
-    `).join("");
-
-}
-
 let likedPosts = [];
 
 
@@ -6052,20 +6034,11 @@ if(replies.length === 0){
 ========================= */
 
 const notificationSection = `
-  <div style="
-    margin-top:18px;
-  ">
-
-    <h3 style="
-      color:#ffffff;
-      margin:0 0 8px;
-      font-size:18px;
-    ">
-      🔔 通知 ${unreadNotificationCount > 0 ? `(${unreadNotificationCount})` : ""}
-    </h3>
-
-    ${notificationsHtml}
-
+  <div style="margin-top:18px;">
+    <h3 id="notice-count" data-user-id="${escapeHtml(user.id)}" style="color:#fff;margin:0 0 8px;font-size:18px;">🔔 通知（確認中…）</h3>
+    <button type="button" class="close" id="retry-notice-count" hidden>通知件数を再試行</button>
+    <div id="notice-list" style="color:#9aafc4;" aria-live="polite">読み込み中…</div>
+    <button type="button" class="close" id="more-notices" style="margin-top:10px;">通知を読み込む</button>
   </div>
 `;
   /* =========================
@@ -6414,6 +6387,7 @@ ${postsHtml}
 
   `;
 
+  bindNoticeList(content,user.id,myBlockedIds,request);
   void renderBlockSettings(content.querySelector("#block-settings"),user.id,myBlockedIds);
   content.querySelector("#open-delete-account").addEventListener("click",() => openDeleteAccount(user.id));
   void loadMyImageReviewStatus(content.querySelector("#mypage-image-review-status"),user.id);
@@ -6426,58 +6400,43 @@ ${postsHtml}
    通知から投稿へ移動
 ========================= */
 
-window.openNotificationPost =
-async function(postId){
-
-  if(!postId){
-    return;
-  }
-const notificationId =
-  arguments[1];
-
-if(notificationId){
-
-  await supabase
-    .from("notifications")
-    .update({
-      is_read:true
-    })
-    .eq("id",notificationId);
-
-}
-  document
-    .getElementById("mypage-modal")
-    .style.display = "none";
-
-  await loadPosts();
-
-  setTimeout(function(){
-
-    const post =
-      document.getElementById(
-        "post-" + postId
-      );
-
-    if(post){
-
-      post.scrollIntoView({
-        behavior:"smooth",
-        block:"center"
-      });
-
-      post.style.boxShadow =
-        "0 0 0 3px rgba(48,86,125,.65)";
-
-      setTimeout(function(){
-
-        post.style.boxShadow = "";
-
-      },1800);
-
+window.openNotificationPost = async function(_postId, notificationId){
+  const id=String(notificationId||"");
+  if(!noticeIdPattern.test(id))return;
+  const request=myPageRequest;
+  try{
+    const a=await supabase.auth.getUser();
+    if(a.error||!a.data.user)throw a.error||new Error("Not signed in");
+    const owner=a.data.user.id;
+    const blocked=await loadBlockIds(owner);
+    const {data:n,error}=await supabase.from("notifications").select("id,post_id,from_user_id,is_read")
+      .eq("id",id).eq("user_id",owner).maybeSingle();
+    if(request!==myPageRequest)return;
+    if(error||!n||blocked.has(n.from_user_id))throw error||new Error("Notification unavailable");
+    if(!n.is_read){
+      const ack=await supabase.from("notifications").update({is_read:true})
+        .eq("id",id).eq("user_id",owner).select("id").maybeSingle();
+      if(ack.error||!ack.data)throw ack.error||new Error("No row updated");
     }
-
-  },150);
-
+    if(request!==myPageRequest)return;
+    if(!n.post_id){
+      alert("投稿は削除されたか表示できません。通知は既読にしました。");
+      await window.openMyPage();return;
+    }
+    document.getElementById("mypage-modal").style.display="none";
+    await loadPosts();
+    if(request!==myPageRequest)return;
+    const post=document.getElementById("post-"+n.post_id);
+    if(!post){
+      alert("投稿は削除されたか現在の絞り込みで表示できません。通知は既読にしました。");
+      await window.openMyPage();return;
+    }
+    post.scrollIntoView({behavior:"smooth",block:"center"});
+    post.style.boxShadow="0 0 0 3px rgba(48,86,125,.65)";
+    setTimeout(()=>{post.style.boxShadow="";},1800);
+  }catch(error){
+    if(request===myPageRequest)alert("通知を開けませんでした。通信状態を確認して、もう一度お試しください。");
+  }
 };
 let myPostDeletionInProgress = false;
 
@@ -6904,17 +6863,13 @@ async function refreshTopNotice(){
 
     const ids = await loadBlockIds(user.id);
     if(requestId !== topNoticeRequest) return;
-    const { count, error } = await skipBlockedSenders(supabase
-      .from("notifications")
-      .select("id", { count:"exact", head:true })
-      .eq("user_id", user.id)
-      .eq("is_read", false),ids);
+    const { count, error } = await countUnreadNotices(user.id,ids);
 
     if(requestId !== topNoticeRequest) return;
 
-    if(error) throw error;
-
-    const unread = count ?? 0;
+    if(error || !Number.isInteger(count) || count<0) throw error || new Error("Missing count");
+    const unread = count;
+    setMyPageNoticeCount(user.id,unread);
 
     topNoticeButton.textContent = unread > 0
       ? `🔔 未読の通知 ${unread}件 ›`
@@ -6928,8 +6883,10 @@ async function refreshTopNotice(){
 
     console.error("未読通知数の取得エラー:", error);
 
+    const currentOwner=topNoticeButton.dataset.userId;
+    if(currentOwner)setMyPageNoticeCount(currentOwner,null);
     topNoticeButton.textContent =
-      "🔔 通知数を取得できませんでした";
+      "🔔 通知数を取得できませんでした・再試行";
 
     topNoticeButton.hidden = false;
   }
