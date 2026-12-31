@@ -73,6 +73,14 @@
       <button type="button" id="board-avatar-review-refresh">プロフィール写真の確認待ちを更新</button>
       <p id="avatar-hint" class="notice"></p><div id="board-avatar-review-list" aria-live="polite"></div>
     </section>
+  <section class="card" id="restriction-section">
+    <h2>利用停止・解除（テスト候補）</h2>
+    <p>通報カードの「利用停止・解除を確認」から対象を選択します。停止中は閲覧・退会のみ可能です。</p>
+    <button id="restriction-refresh" type="button">利用停止中の会員を確認</button>
+    <div id="restriction-list" aria-live="polite"></div>
+    <button id="restriction-more" type="button" hidden>次の会員を表示</button>
+    <div id="restriction-detail" hidden aria-live="polite"></div>
+  </section>
   <section class="card" id="report-section">
     <h2>通報の対応</h2>
     <button type="button" id="report-refresh">通報を更新</button>

@@ -303,6 +303,7 @@ loginButton.addEventListener("click", async () => {
     user.email || "";
 
 
+  restrictionSession=user.id;
   loadReports();
   loadImageReviews();
   loadAvatarReviews();
@@ -325,6 +326,11 @@ document
 .getElementById("logoutButton")
 .addEventListener("click", async () => {
 
+  restrictionSession=null;
+  restrictionGeneration++;
+  restrictionListGeneration++;
+  document.getElementById("restriction-detail").replaceChildren();
+  document.getElementById("restriction-list").replaceChildren();
   await supabase.auth.signOut();
 
   location.reload();
@@ -864,7 +870,7 @@ ${(reportReviewUrls.get(post.moderated_image_path)) ? `
             >
               通報記録だけ削除
             </button>
-${statusControl(report)}
+${statusControl(report)}<button type="button" class="restriction-from-report" data-kind="post" data-target-id="${escapeAttr(String(post.id))}">利用停止・解除を確認</button>
           </div>
 
         `;
@@ -1017,7 +1023,7 @@ ${statusControl(report)}
             >
               通報記録だけ削除
             </button>
-${statusControl(report)}
+${statusControl(report)}<button type="button" class="restriction-from-report" data-kind="reply" data-target-id="${escapeAttr(String(reply.id))}">利用停止・解除を確認</button>
           </div>
 
         `;
@@ -1032,6 +1038,16 @@ ${statusControl(report)}
    対応状況切り替え
 ========================= */
 
+reports.querySelectorAll(".restriction-from-report").forEach(button=>{
+  button.addEventListener("click",()=>{
+    if(generation!==reportGeneration)return;
+    const target=(button.dataset.kind==="post"?postMap:replyMap).get(button.dataset.targetId);
+    if(!target || !restrictionUuid.test(target.user_id||"")){
+      alert("対象の会員IDを確認できません。利用停止は実行しません。");return;
+    }
+    void inspectRestriction(target.user_id,String(target.author||"表示名なし"));
+  });
+});
 reports
   .querySelectorAll(".status-toggle")
   .forEach(button => {
@@ -1152,3 +1168,106 @@ document.getElementById("all-refresh").addEventListener("click",()=>{
 document.getElementById("password").addEventListener("keydown",event=>{
  if(event.key==="Enter"&&!loginButton.disabled)loginButton.click();
 });
+
+// Local candidate. Every read/write is also authorized server-side. No automatic
+// action from a report, no editable arbitrary target UUID, no existing data deletion.
+const restrictionUuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const restrictionDetail=document.getElementById("restriction-detail");
+const restrictionList=document.getElementById("restriction-list");
+const restrictionMore=document.getElementById("restriction-more");
+let restrictionSession=null,restrictionGeneration=0,restrictionListGeneration=0;
+let restrictionCursor=null,restrictionBusy=false;
+const restrictionReasons={spam:"連続投稿・スパム",harassment:"嫌がらせ",impersonation:"なりすまし",safety:"安全・個人情報保護",correction:"判断の訂正"};
+const fmtRestrictionDate=v=>{try{return new Date(v).toLocaleString("ja-JP",{timeZone:"Asia/Tokyo"})}catch{return "日時不明"}};
+function restrictionLabel(state){return state?.mode==="permanent"?"無期限停止":state?.mode==="temporary"?"一時停止（"+fmtRestrictionDate(state.expires_at)+"まで）":"利用可能"}
+function selectField(label,options){
+ const wrap=document.createElement("label");
+ wrap.append(makeText("span",label));
+ const select=document.createElement("select");
+ for(const [value,title] of options){const opt=makeText("option",title);opt.value=value;select.append(opt)}
+ wrap.append(select);return {wrap,select};
+}
+async function loadRestrictions(append=false){
+ if(!restrictionSession||restrictionBusy)return;
+ const operator=restrictionSession,gen=++restrictionListGeneration;
+ const current=()=>operator===restrictionSession&&gen===restrictionListGeneration;
+ const cursor=append?restrictionCursor:null;
+ restrictionMore.hidden=true;
+ if(!append)restrictionList.textContent="確認中…";
+ try{
+   const {data,error}=await supabase.rpc("trayori_admin_active_restrictions",{after_subject:cursor,page_size:20});
+   if(!current())return;
+   if(error||!Array.isArray(data))throw error||new Error();
+   if(!append)restrictionList.replaceChildren();
+   if(!data.length&&!append)restrictionList.textContent="利用停止中の会員はいません。";
+   for(const row of data){
+     if(!restrictionUuid.test(row.subject_id||""))continue;
+     const label=String(row.nickname||"表示名なし");
+     const card=document.createElement("div");card.className="restriction-row";
+     card.append(makeText("p",label+" ｜ "+restrictionLabel(row)));
+     const button=makeText("button","停止・解除の詳細");button.type="button";
+     button.onclick=()=>void inspectRestriction(row.subject_id,label);
+     card.append(button);restrictionList.append(card);
+   }
+   restrictionCursor=data.at(-1)?.subject_id||null;
+   restrictionMore.hidden=data.length<20||!restrictionCursor;
+ }catch{if(current()){if(!append)restrictionList.textContent="利用停止一覧を取得できません。更新してください。";else alert("追加取得に失敗しました。更新してください。");}}
+}
+document.getElementById("restriction-refresh").onclick=()=>void loadRestrictions(false);
+restrictionMore.onclick=()=>void loadRestrictions(true);
+
+async function inspectRestriction(subject,label){
+ if(!restrictionSession||restrictionBusy||!restrictionUuid.test(subject))return;
+ if(subject===restrictionSession){alert("自分のアカウントは対象にできません。");return;}
+ const operator=restrictionSession,generation=++restrictionGeneration;
+ const current=()=>restrictionSession===operator&&restrictionGeneration===generation;
+ restrictionDetail.hidden=false;restrictionDetail.textContent="対象の状態を確認中…";
+ restrictionDetail.scrollIntoView({block:"center"});
+ try{
+  const {data,error}=await supabase.rpc("trayori_admin_posting_status",{subject});
+  if(!current())return;
+  if(error||!data||!Array.isArray(data.history))throw error||new Error();
+  restrictionDetail.replaceChildren(makeText("h3","対象："+label),makeText("p","会員ID："+subject),makeText("p","現在："+restrictionLabel(data.current)));
+  const operation=selectField("操作",[["","操作を選択"],["suspend","期限付き停止"],["ban","無期限停止"],["unban","利用停止を解除"]]);
+  const duration=selectField("停止期間",[["","期間を選択"],["60","1時間"],["1440","1日"],["10080","7日"],["43200","30日"]]);
+  const reason=selectField("理由",[["","理由を選択"],...Object.entries(restrictionReasons)]);
+  const apply=makeText("button","内容を確認して実行");apply.type="button";apply.disabled=true;
+  const status=makeText("p","");status.setAttribute("role","status");
+  const changed=()=>{
+    duration.wrap.hidden=operation.select.value!=="suspend";
+    apply.disabled=restrictionBusy||!operation.select.value||!reason.select.value||
+     (operation.select.value==="suspend"&&!duration.select.value)||
+     (operation.select.value==="unban"&&!data.current);
+  };
+  for(const field of [operation,duration,reason])field.select.onchange=changed;
+  changed();
+  apply.onclick=async()=>{
+    if(!current()||apply.disabled||restrictionBusy)return;
+    const action=operation.select.value,minutes=action==="suspend"?Number(duration.select.value):null,why=reason.select.value;
+    const summary=operation.select.selectedOptions[0].textContent+(action==="suspend"?" "+duration.select.selectedOptions[0].textContent:"");
+    if(!confirm("対象："+label+"\n会員ID："+subject+"\n操作："+summary+"\n理由："+restrictionReasons[why]+"\n\n本当に実行しますか？"))return;
+    restrictionBusy=true;apply.disabled=true;
+    try{
+      const result=await supabase.rpc("trayori_admin_posting_action",{subject,operation:action,minutes,why});
+      if(!current())return;
+      if(result.error||result.data?.action!==action)throw result.error||new Error();
+      status.textContent="保存しました。";
+    }catch{if(current())status.textContent="結果を確認できませんでした。再実行せず、状態を更新してください。";}
+    finally{restrictionBusy=false;}
+    if(current()){
+      const savedText=status.textContent;
+      const nextGeneration=restrictionGeneration+1;
+      await inspectRestriction(subject,label);
+      if(restrictionGeneration===nextGeneration&&restrictionSession===operator){
+        restrictionDetail.prepend(makeText("p",savedText));
+        await loadRestrictions(false);
+      }
+    }
+  };
+  restrictionDetail.append(operation.wrap,duration.wrap,reason.wrap,apply,status,makeText("h3","直近の操作履歴"));
+  const history=document.createElement("ul");
+  for(const item of data.history){history.append(makeText("li",fmtRestrictionDate(item.acted_at)+" ｜ "+(item.action==="suspend"?"期限付き停止":item.action==="ban"?"無期限停止":"解除")+" ｜ "+(restrictionReasons[item.reason]||"理由不明")));}
+  if(!data.history.length)history.append(makeText("li","操作履歴はありません。"));
+  restrictionDetail.append(history);
+ }catch{if(current())restrictionDetail.textContent="対象の状態を取得できません。操作は行わず、通報一覧または利用停止一覧から再確認してください。";}
+}
